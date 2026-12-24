@@ -184,6 +184,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Allocates a block of memory of the specified size within the arena. </p>
+<p>This function can only be used if the arena is in managed mode. If all maxBlocks blocks are in use, only a free block of exactly the specified size can be allocated.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
@@ -439,6 +440,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Free the given block of memory and return the next one. </p>
+<p>Free neighbors are merged into a single block. If the previous block is free, it absorbs the given one, so the given pointer must not be used afterwards.</p>
 <p>This function can only be used if the arena is in managed mode.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -447,7 +449,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> after the freed block. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> after the freed space, or NULL if there is none. </dd></dl>
 
 </div>
 </div>
@@ -764,6 +766,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Reallocates a block of memory to a new size within the arena. </p>
+<p>If the arena is managed, shrinking happens in place. The block keeps its old size if there is no spare block to track the released memory. If reallocation fails, the existing block is unchanged.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
