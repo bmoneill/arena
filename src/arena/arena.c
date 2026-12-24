@@ -4,6 +4,9 @@
 #include <string.h>
 
 static ArenaBlock* arena_find_empty_block(Arena* arena);
+static void        arena_reset_blocks(Arena* arena);
+static void        arena_merge_next(ArenaBlock* block);
+static int         arena_split_block(Arena* arena, ArenaBlock* block, size_t size);
 
 /**
  * @brief Initializes an Arena with a given size.
@@ -36,20 +39,7 @@ Arena* arena_init(size_t size, size_t maxBlocks, int managed) {
             free(arena);
             return NULL;
         }
-        arena->head[0].idx    = 0;
-        arena->head[0].size   = size;
-        arena->head[0].tag    = ARENA_TAG_NONE;
-        arena->head[0].status = ARENA_STATUS_FREE;
-        arena->head[0].prev   = NULL;
-        for (size_t i = 1; i < maxBlocks; i++) {
-            arena->head[i].idx      = -1;
-            arena->head[i].size     = 0;
-            arena->head[i].tag      = ARENA_TAG_NONE;
-            arena->head[i].prev     = &arena->head[i - 1];
-            arena->head[i - 1].next = &arena->head[i];
-            arena->head[i].status   = ARENA_STATUS_UNDEFINED;
-        }
-        arena->head[maxBlocks - 1].next = NULL;
+        arena_reset_blocks(arena);
     } else {
         arena->head = NULL;
         arena->ptr  = arena->mem;
@@ -70,16 +60,7 @@ Arena* arena_init(size_t size, size_t maxBlocks, int managed) {
  */
 int arena_clear(Arena* arena) {
     if (arena->managed) {
-        for (size_t i = 0; i < arena->maxBlocks; i++) {
-            arena->head[i].idx    = -1;
-            arena->head[i].size   = 0;
-            arena->head[i].tag    = ARENA_TAG_NONE;
-            arena->head[i].status = ARENA_STATUS_UNDEFINED;
-        }
-        arena->head[0].idx    = 0;
-        arena->head[0].size   = arena->size;
-        arena->head[0].tag    = ARENA_TAG_NONE;
-        arena->head[0].status = ARENA_STATUS_FREE;
+        arena_reset_blocks(arena);
         return ARENA_SUCCESS;
     }
     arena->ptr = arena->mem;
@@ -155,47 +136,33 @@ void arena_print(Arena* arena) {
 /**
  * @brief Free the given block of memory and return the next one
  *
+ * Free neighbors are merged into a single block. If the previous block is free, it absorbs the given
+ * one, so the given pointer must not be used afterwards.
+ *
  * This function can only be used if the arena is in managed mode.
  *
  * @param arena Pointer to the Arena structure.
  * @param block Pointer to the ArenaBlock to free.
- * @return Pointer to the next ArenaBlock after the freed block.
+ * @return Pointer to the next ArenaBlock after the freed space, or NULL if there is none.
  */
 ArenaBlock* arena_free_block(Arena* arena, ArenaBlock* block) {
     if (!arena->managed) {
         return NULL;
     }
 
-    ArenaBlock* tmp1 = NULL;
-    ArenaBlock* tmp2 = NULL;
-    block->status    = ARENA_STATUS_FREE;
-    block->tag       = ARENA_TAG_NONE;
+    block->status = ARENA_STATUS_FREE;
+    block->tag    = ARENA_TAG_NONE;
 
-    if (block->next != NULL && block->next->status == ARENA_STATUS_FREE) {
-        block->size += block->next->size;
-        tmp1        = block->next;
-        block->next = block->next->next;
-        if (block->next) {
-            block->next->prev = block;
-        }
+    if (block->next && block->next->status == ARENA_STATUS_FREE) {
+        arena_merge_next(block);
     }
 
-    if (block->prev != NULL && block->prev->status == ARENA_STATUS_FREE) {
-        block->idx = block->prev->idx;
-        block->size += block->prev->size;
-        tmp2        = block->prev;
-        block->prev = block->prev->prev;
-        if (block->prev) {
-            block->prev->next = block;
-        }
+    // Merge into the previous block, not the other way around, so that the head block stays the head.
+    if (block->prev && block->prev->status == ARENA_STATUS_FREE) {
+        block = block->prev;
+        arena_merge_next(block);
     }
 
-    if (tmp1) {
-        tmp1->status = ARENA_STATUS_UNDEFINED;
-    }
-    if (tmp2) {
-        tmp2->status = ARENA_STATUS_UNDEFINED;
-    }
     return block->next;
 }
 
@@ -229,6 +196,9 @@ ArenaBlock* arena_get_block(Arena* arena, void* p) {
 /**
  * @brief Allocates a block of memory of the specified size within the arena.
  *
+ * This function can only be used if the arena is in managed mode. If all maxBlocks blocks are in use,
+ * only a free block of exactly the specified size can be allocated.
+ *
  * @param arena Pointer to the Arena structure.
  * @param size Size of the memory block to allocate.
  * @return Pointer to the allocated ArenaBlock, or NULL if allocation fails.
@@ -240,32 +210,9 @@ ArenaBlock* arena_alloc(Arena* arena, size_t size) {
 
     ArenaBlock* current = arena->head;
     while (current) {
-        if (current->status == ARENA_STATUS_FREE && current->size >= size) {
-            if (current->size > size) {
-                // Create another block in between
-                ArenaBlock* oldNext = current->next;
-                ArenaBlock* newNext;
-
-                newNext = arena_find_empty_block(arena);
-
-                // Only relink if newNext is not already sitting in the right spot.
-                // When oldNext == newNext the block is already linked correctly;
-                // overwriting its ->next pointer would create a self-loop.
-                if (newNext != oldNext) {
-                    newNext->next = oldNext;
-                    newNext->prev = current;
-                    current->next = newNext;
-                    if (oldNext) {
-                        oldNext->prev = newNext;
-                    }
-                }
-
-                newNext->idx    = current->idx + size;
-                newNext->size   = current->size - size;
-                newNext->status = ARENA_STATUS_FREE;
-                newNext->tag    = ARENA_TAG_NONE;
-                current->size   = size;
-            }
+        if (current->status == ARENA_STATUS_FREE
+            && (current->size == size
+                || (current->size > size && arena_split_block(arena, current, size)))) {
             current->status = ARENA_STATUS_USED;
             return current;
         }
@@ -321,6 +268,9 @@ void* arena_calloc(Arena* arena, size_t num, size_t size) {
 /**
  * @brief Reallocates a block of memory to a new size within the arena.
  *
+ * If the arena is managed, shrinking happens in place. The block keeps its old size if there is no
+ * spare block to track the released memory. If reallocation fails, the existing block is unchanged.
+ *
  * @param arena Pointer to the Arena structure.
  * @param p Pointer to the existing memory block.
  * @param size New size for the memory block.
@@ -328,9 +278,11 @@ void* arena_calloc(Arena* arena, size_t num, size_t size) {
  */
 void* arena_realloc(Arena* arena, void* p, size_t size) {
     if (!arena->managed) {
-        void* newP = arena_malloc(arena, size);
+        // Block sizes are not tracked, but the old block cannot extend past the used memory.
+        size_t oldSize = (size_t) ((char*) arena->ptr - (char*) p);
+        void*  newP    = arena_malloc(arena, size);
         if (newP != NULL) {
-            memmove(newP, p, size);
+            memcpy(newP, p, oldSize < size ? oldSize : size);
         }
         return newP;
     }
@@ -346,29 +298,14 @@ void* arena_realloc(Arena* arena, void* p, size_t size) {
         return p;
     } else if (size < block->size) {
         // New size less than old size
-        int oldSize      = block->size;
-        int delta        = oldSize - size;
-        block->size      = size;
-        ArenaBlock* next = block->next;
-        if (next) {
-            if (next->status == ARENA_STATUS_FREE) {
-                // Expand next block
-                next->idx -= delta;
-                next->size += delta;
-            } else {
-                // Create new free block in between
-                ArenaBlock* oldNext = next;
-                if (!(next = (ArenaBlock*) malloc(sizeof(ArenaBlock)))) {
-                    return NULL;
-                }
-
-                block->next  = next;
-                next->size   = delta;
-                next->idx    = block->idx + size;
-                next->status = ARENA_STATUS_FREE;
-                next->next   = oldNext;
-                next->prev   = block;
-            }
+        if (block->next && block->next->status == ARENA_STATUS_FREE) {
+            // Expand next block
+            size_t delta = block->size - size;
+            block->size  = size;
+            block->next->idx -= delta;
+            block->next->size += delta;
+        } else {
+            arena_split_block(arena, block, size);
         }
 
         return p;
@@ -533,7 +470,7 @@ void* arena_get_ptr_by_tag(Arena* arena, int tag, int n) {
 const char* arena_version(void) { return ARENA_VERSION; }
 
 /**
- * @brief Finds an empty (undefined) block in the arena's block list.
+ * @brief Finds an empty (undefined) block in the arena's block array.
  *
  * This function is used internally to manage block allocations.
  * It can only be used if the arena is in managed mode.
@@ -547,7 +484,6 @@ static ArenaBlock* arena_find_empty_block(Arena* arena) {
     }
 
     ArenaBlock* current = arena->head;
-    size_t      count   = 0;
 
     for (size_t i = 0; i < arena->maxBlocks; i++) {
         if (current->status == ARENA_STATUS_UNDEFINED) {
@@ -556,4 +492,77 @@ static ArenaBlock* arena_find_empty_block(Arena* arena) {
         current++;
     }
     return NULL;
+}
+
+/**
+ * @brief Resets the block array to a single free block that covers the whole arena.
+ *
+ * Only free and used blocks are linked into the list, ordered by index. Undefined blocks are spare
+ * entries of the array and are never linked. The first entry of the array is always the list's head.
+ *
+ * @param arena Pointer to the Arena structure. It must be in managed mode.
+ */
+static void arena_reset_blocks(Arena* arena) {
+    for (size_t i = 0; i < arena->maxBlocks; i++) {
+        arena->head[i].idx    = -1;
+        arena->head[i].size   = 0;
+        arena->head[i].tag    = ARENA_TAG_NONE;
+        arena->head[i].status = ARENA_STATUS_UNDEFINED;
+        arena->head[i].next   = NULL;
+        arena->head[i].prev   = NULL;
+    }
+    arena->head[0].idx    = 0;
+    arena->head[0].size   = arena->size;
+    arena->head[0].status = ARENA_STATUS_FREE;
+}
+
+/**
+ * @brief Merges the next block into the given one and makes the next block's entry available again.
+ *
+ * @param block Pointer to the ArenaBlock to extend. It must have a next block.
+ */
+static void arena_merge_next(ArenaBlock* block) {
+    ArenaBlock* next = block->next;
+
+    block->size += next->size;
+    block->next = next->next;
+    if (block->next) {
+        block->next->prev = block;
+    }
+
+    next->idx    = -1;
+    next->size   = 0;
+    next->tag    = ARENA_TAG_NONE;
+    next->status = ARENA_STATUS_UNDEFINED;
+    next->next   = NULL;
+    next->prev   = NULL;
+}
+
+/**
+ * @brief Shortens a block and links a new free block for the remaining memory after it.
+ *
+ * @param arena Pointer to the Arena structure. It must be in managed mode.
+ * @param block Pointer to the ArenaBlock to split.
+ * @param size New size of the block. It must be smaller than the current size.
+ * @return Non-zero on success, or 0 if no block is available, in which case nothing changes.
+ */
+static int arena_split_block(Arena* arena, ArenaBlock* block, size_t size) {
+    ArenaBlock* rest = arena_find_empty_block(arena);
+    if (!rest) {
+        return 0;
+    }
+
+    rest->idx    = block->idx + size;
+    rest->size   = block->size - size;
+    rest->tag    = ARENA_TAG_NONE;
+    rest->status = ARENA_STATUS_FREE;
+    rest->prev   = block;
+    rest->next   = block->next;
+    if (rest->next) {
+        rest->next->prev = rest;
+    }
+
+    block->size = size;
+    block->next = rest;
+    return 1;
 }
