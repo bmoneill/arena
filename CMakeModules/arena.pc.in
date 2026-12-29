@@ -1,0 +1,10 @@
+prefix=@PC_PREFIX@
+libdir=@PC_LIBDIR@
+includedir=@PC_INCLUDEDIR@
+
+Name: arena
+Description: An arena memory manager
+URL: https://github.com/bmoneill/arena
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} @PC_RPATH@-larena
+Cflags: -I${includedir}
