@@ -41,6 +41,10 @@ function(Build_Tests)
     set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
     include(CodeCoverage)
 
+    # Code that links to the instrumented libraries needs the sanitizer runtimes too
+    target_link_options(arena PUBLIC -fsanitize=address,undefined)
+    target_link_options(arena_static PUBLIC -fsanitize=address,undefined)
+
     # Only measure coverage of the library, not of the tests or Unity
     target_compile_options(arena_static PRIVATE -fprofile-arcs -ftest-coverage)
     target_link_options(arena_static PUBLIC -fprofile-arcs)
