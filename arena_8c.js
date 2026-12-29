@@ -5,7 +5,7 @@ var arena_8c =
     [ "arena_clear", "arena_8c.html#a19e2dea28e1ee9b13cb681e13e2d0df5", null ],
     [ "arena_collect_tag", "arena_8c.html#a596f20c8a28260a2c93c8ef56d0a1d57", null ],
     [ "arena_destroy", "arena_8c.html#a27747a58d8ad76b795460d8c6c3f08c5", null ],
-    [ "arena_dump", "arena_8c.html#a2ddb2c4841b59460f96a8f9094bb38ce", null ],
+    [ "arena_dump", "arena_8c.html#a03d0a7446153e4fd853604193d2d5002", null ],
     [ "arena_free", "arena_8c.html#a9a5e02bc473033a7d5b041909dee4ccf", null ],
     [ "arena_free_block", "arena_8c.html#a3792b8f99a32fb4d037621ad7ad1909b", null ],
     [ "arena_get_block", "arena_8c.html#a3a20771cd97fff97fe62fcdd18893c72", null ],

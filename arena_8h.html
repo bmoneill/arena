@@ -111,18 +111,14 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:a3841db0165c9b74da1d60761394ff26a" id="r_a3841db0165c9b74da1d60761394ff26a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3841db0165c9b74da1d60761394ff26a">ARENA_TAG_NONE</a>&#160;&#160;&#160;-1</td></tr>
+<tr class="memitem:a3841db0165c9b74da1d60761394ff26a" id="r_a3841db0165c9b74da1d60761394ff26a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3841db0165c9b74da1d60761394ff26a">ARENA_TAG_NONE</a>&#160;&#160;&#160;(-1)</td></tr>
 <tr class="memdesc:a3841db0165c9b74da1d60761394ff26a"><td class="mdescLeft">&#160;</td><td class="mdescRight">No tag placeholder.  <br /></td></tr>
 <tr class="memitem:ae0ed91b25c305280f9b71295fe1a3360" id="r_ae0ed91b25c305280f9b71295fe1a3360"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0ed91b25c305280f9b71295fe1a3360">ARENA_SUCCESS</a>&#160;&#160;&#160;0</td></tr>
 <tr class="memdesc:ae0ed91b25c305280f9b71295fe1a3360"><td class="mdescLeft">&#160;</td><td class="mdescRight">Success status.  <br /></td></tr>
-<tr class="memitem:a78d9c75a31ffd984a1165184a0387d8a" id="r_a78d9c75a31ffd984a1165184a0387d8a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78d9c75a31ffd984a1165184a0387d8a">ARENA_FAILURE</a>&#160;&#160;&#160;-1</td></tr>
+<tr class="memitem:a78d9c75a31ffd984a1165184a0387d8a" id="r_a78d9c75a31ffd984a1165184a0387d8a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78d9c75a31ffd984a1165184a0387d8a">ARENA_FAILURE</a>&#160;&#160;&#160;(-1)</td></tr>
 <tr class="memdesc:a78d9c75a31ffd984a1165184a0387d8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Failure status.  <br /></td></tr>
 <tr class="memitem:af616793ad7ebf0c3490fd35559880493" id="r_af616793ad7ebf0c3490fd35559880493"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af616793ad7ebf0c3490fd35559880493">ARENA_ALIGNMENT</a>&#160;&#160;&#160;offsetof(<a class="el" href="structArenaAlignProbe.html">ArenaAlignProbe</a>, u)</td></tr>
 <tr class="memdesc:af616793ad7ebf0c3490fd35559880493"><td class="mdescLeft">&#160;</td><td class="mdescRight">Alignment of every pointer returned by an arena.  <br /></td></tr>
-<tr class="memitem:a1401eed728b8651239ca7ae7532cac4e" id="r_a1401eed728b8651239ca7ae7532cac4e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a>(arena,  block)</td></tr>
-<tr class="memdesc:a1401eed728b8651239ca7ae7532cac4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get pointer from <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>.  <br /></td></tr>
-<tr class="memitem:aaad6996695161555281d4aa2fd9f0089" id="r_aaad6996695161555281d4aa2fd9f0089"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaad6996695161555281d4aa2fd9f0089">ARENA_COPY</a>(arena,  dst,  src)</td></tr>
-<tr class="memdesc:aaad6996695161555281d4aa2fd9f0089"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy data from src to dst.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -138,8 +134,8 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a3c680cbff305cf3818ac2925a3447937" id="r_a3c680cbff305cf3818ac2925a3447937"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structArena.html">Arena</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c680cbff305cf3818ac2925a3447937">arena_init</a> (size_t size, size_t blockCount, int managed)</td></tr>
-<tr class="memdesc:a3c680cbff305cf3818ac2925a3447937"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes an <a class="el" href="structArena.html" title="Arena structure.">Arena</a> with a given size.  <br /></td></tr>
+<tr class="memitem:ada97550fb35e75aa9886a427a9f6b068" id="r_ada97550fb35e75aa9886a427a9f6b068"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structArena.html">Arena</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada97550fb35e75aa9886a427a9f6b068">arena_init</a> (size_t size, size_t maxBlocks, int managed)</td></tr>
+<tr class="memdesc:ada97550fb35e75aa9886a427a9f6b068"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes an <a class="el" href="structArena.html" title="Arena structure.">Arena</a> with a given size.  <br /></td></tr>
 <tr class="memitem:a19e2dea28e1ee9b13cb681e13e2d0df5" id="r_a19e2dea28e1ee9b13cb681e13e2d0df5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19e2dea28e1ee9b13cb681e13e2d0df5">arena_clear</a> (<a class="el" href="structArena.html">Arena</a> *arena)</td></tr>
 <tr class="memdesc:a19e2dea28e1ee9b13cb681e13e2d0df5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears the arena.  <br /></td></tr>
 <tr class="memitem:a27747a58d8ad76b795460d8c6c3f08c5" id="r_a27747a58d8ad76b795460d8c6c3f08c5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27747a58d8ad76b795460d8c6c3f08c5">arena_destroy</a> (<a class="el" href="structArena.html">Arena</a> *arena)</td></tr>
@@ -150,14 +146,14 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3a20771cd97fff97fe62fcdd18893c72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> corresponding to the given pointer.  <br /></td></tr>
 <tr class="memitem:a15b40eab9e14e6c40209f811a2c6316a" id="r_a15b40eab9e14e6c40209f811a2c6316a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structArenaBlock.html">ArenaBlock</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15b40eab9e14e6c40209f811a2c6316a">arena_alloc</a> (<a class="el" href="structArena.html">Arena</a> *arena, size_t size)</td></tr>
 <tr class="memdesc:a15b40eab9e14e6c40209f811a2c6316a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates a block of memory of the specified size within the arena.  <br /></td></tr>
-<tr class="memitem:a2ddb2c4841b59460f96a8f9094bb38ce" id="r_a2ddb2c4841b59460f96a8f9094bb38ce"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ddb2c4841b59460f96a8f9094bb38ce">arena_dump</a> (<a class="el" href="structArena.html">Arena</a> *arena, FILE *f)</td></tr>
-<tr class="memdesc:a2ddb2c4841b59460f96a8f9094bb38ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dumps the raw memory of the arena to the given file stream.  <br /></td></tr>
+<tr class="memitem:a03d0a7446153e4fd853604193d2d5002" id="r_a03d0a7446153e4fd853604193d2d5002"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03d0a7446153e4fd853604193d2d5002">arena_dump</a> (<a class="el" href="structArena.html">Arena</a> *arena, FILE *f)</td></tr>
+<tr class="memdesc:a03d0a7446153e4fd853604193d2d5002"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dumps the raw memory of the arena to the given file stream.  <br /></td></tr>
 <tr class="memitem:a66760de487a939e3f4bdbd2f71ff1ede" id="r_a66760de487a939e3f4bdbd2f71ff1ede"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66760de487a939e3f4bdbd2f71ff1ede">arena_print</a> (<a class="el" href="structArena.html">Arena</a> *arena)</td></tr>
 <tr class="memdesc:a66760de487a939e3f4bdbd2f71ff1ede"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints a human-readable representation of the arena's blocks to stdout.  <br /></td></tr>
 <tr class="memitem:af931efc8c26646739f28f816a3639300" id="r_af931efc8c26646739f28f816a3639300"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af931efc8c26646739f28f816a3639300">arena_malloc</a> (<a class="el" href="structArena.html">Arena</a> *arena, size_t size)</td></tr>
 <tr class="memdesc:af931efc8c26646739f28f816a3639300"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates a block of memory of the specified size within the arena.  <br /></td></tr>
-<tr class="memitem:a6c804971537a6f112e6a2936d5b85940" id="r_a6c804971537a6f112e6a2936d5b85940"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c804971537a6f112e6a2936d5b85940">arena_calloc</a> (<a class="el" href="structArena.html">Arena</a> *arena, size_t size, size_t num)</td></tr>
-<tr class="memdesc:a6c804971537a6f112e6a2936d5b85940"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates memory for an array of elements, initializing all bytes to zero.  <br /></td></tr>
+<tr class="memitem:a69283f6e9200f4e1d00dfbf54e777547" id="r_a69283f6e9200f4e1d00dfbf54e777547"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69283f6e9200f4e1d00dfbf54e777547">arena_calloc</a> (<a class="el" href="structArena.html">Arena</a> *arena, size_t num, size_t size)</td></tr>
+<tr class="memdesc:a69283f6e9200f4e1d00dfbf54e777547"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates memory for an array of elements, initializing all bytes to zero.  <br /></td></tr>
 <tr class="memitem:a6ac18ec57bb8d8422d5bd9fb919f18ab" id="r_a6ac18ec57bb8d8422d5bd9fb919f18ab"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ac18ec57bb8d8422d5bd9fb919f18ab">arena_realloc</a> (<a class="el" href="structArena.html">Arena</a> *arena, void *p, size_t size)</td></tr>
 <tr class="memdesc:a6ac18ec57bb8d8422d5bd9fb919f18ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reallocates a block of memory to a new size within the arena.  <br /></td></tr>
 <tr class="memitem:a9a5e02bc473033a7d5b041909dee4ccf" id="r_a9a5e02bc473033a7d5b041909dee4ccf"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a5e02bc473033a7d5b041909dee4ccf">arena_free</a> (<a class="el" href="structArena.html">Arena</a> *arena, void *p)</td></tr>
@@ -192,36 +188,6 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aaad6996695161555281d4aa2fd9f0089" name="aaad6996695161555281d4aa2fd9f0089"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaad6996695161555281d4aa2fd9f0089">&#9670;&#160;</a></span>ARENA_COPY</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define ARENA_COPY</td>
-          <td>(</td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>arena</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>src</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">memcpy(<a class="code hl_define" href="#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a>(arena, dst), <a class="code hl_define" href="#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a>(arena, src), src-&gt;size)</div>
-<div class="ttc" id="aarena_8h_html_a1401eed728b8651239ca7ae7532cac4e"><div class="ttname"><a href="#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a></div><div class="ttdeci">#define ARENA_PTR(arena, block)</div><div class="ttdoc">Get pointer from ArenaBlock.</div><div class="ttdef"><b>Definition</b> arena.h:61</div></div>
-</div><!-- fragment -->
-<p>Copy data from src to dst. </p>
-
-</div>
-</div>
 <a id="a78d9c75a31ffd984a1165184a0387d8a" name="a78d9c75a31ffd984a1165184a0387d8a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a78d9c75a31ffd984a1165184a0387d8a">&#9670;&#160;</a></span>ARENA_FAILURE</h2>
 
@@ -229,36 +195,12 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define ARENA_FAILURE&#160;&#160;&#160;-1</td>
+          <td class="memname">#define ARENA_FAILURE&#160;&#160;&#160;(-1)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Failure status. </p>
-
-</div>
-</div>
-<a id="a1401eed728b8651239ca7ae7532cac4e" name="a1401eed728b8651239ca7ae7532cac4e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1401eed728b8651239ca7ae7532cac4e">&#9670;&#160;</a></span>ARENA_PTR</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define ARENA_PTR</td>
-          <td>(</td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>arena</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>block</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">((<span class="keywordtype">void</span>*) ((<span class="keywordtype">char</span>*) arena-&gt;mem + block-&gt;idx))</div>
-</div><!-- fragment -->
-<p>Get pointer from <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>. </p>
 
 </div>
 </div>
@@ -285,7 +227,7 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define ARENA_TAG_NONE&#160;&#160;&#160;-1</td>
+          <td class="memname">#define ARENA_TAG_NONE&#160;&#160;&#160;(-1)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -360,12 +302,12 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the allocated <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>, or NULL if allocation fails. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the allocated <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>, or NULL if size is 0 or allocation fails. </dd></dl>
 
 </div>
 </div>
-<a id="a6c804971537a6f112e6a2936d5b85940" name="a6c804971537a6f112e6a2936d5b85940"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6c804971537a6f112e6a2936d5b85940">&#9670;&#160;</a></span>arena_calloc()</h2>
+<a id="a69283f6e9200f4e1d00dfbf54e777547" name="a69283f6e9200f4e1d00dfbf54e777547"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69283f6e9200f4e1d00dfbf54e777547">&#9670;&#160;</a></span>arena_calloc()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -397,7 +339,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the allocated memory, or NULL on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the allocated memory, or NULL if num or size is 0 or on failure. </dd></dl>
 
 </div>
 </div>
@@ -427,7 +369,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS, or ARENA_FAILURE if arena is NULL. </dd></dl>
 
 </div>
 </div>
@@ -480,22 +422,22 @@ Functions</h2></td></tr>
 <p>Destroys the given <a class="el" href="structArena.html" title="Arena structure.">Arena</a>, freeing all associated memory. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure to destroy. </td></tr>
+    <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure to destroy. Like free(), NULL is ignored. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS. </dd></dl>
 
 </div>
 </div>
-<a id="a2ddb2c4841b59460f96a8f9094bb38ce" name="a2ddb2c4841b59460f96a8f9094bb38ce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2ddb2c4841b59460f96a8f9094bb38ce">&#9670;&#160;</a></span>arena_dump()</h2>
+<a id="a03d0a7446153e4fd853604193d2d5002" name="a03d0a7446153e4fd853604193d2d5002"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03d0a7446153e4fd853604193d2d5002">&#9670;&#160;</a></span>arena_dump()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void arena_dump </td>
+          <td class="memname">int arena_dump </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="structArena.html">Arena</a> *</td>          <td class="paramname"><span class="paramname"><em>arena</em></span>, </td>
         </tr>
@@ -515,6 +457,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, or ARENA_FAILURE if an argument is NULL or the write fails. An error in buffered data may only be reported by a later fflush() or fclose(). </dd></dl>
 
 </div>
 </div>
@@ -546,7 +489,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, ARENA_FAILURE on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, or ARENA_FAILURE on failure, for example if the block has already been freed. </dd></dl>
 
 </div>
 </div>
@@ -579,7 +522,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> after the freed space, or NULL if there is none. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> after the freed space, or NULL if there is none or an argument is NULL. </dd></dl>
 
 </div>
 </div>
@@ -603,7 +546,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Retrieves the <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> corresponding to the given pointer. </p>
-<p>This function can only be used if the arena is in managed mode.</p>
+<p>This function can only be used if the arena is in managed mode. The block may be free, so check its status.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
@@ -719,12 +662,12 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The tag of the block, or ARENA_FAILURE if the block is not found. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The tag of the block, or ARENA_FAILURE if no block in use is found. </dd></dl>
 
 </div>
 </div>
-<a id="a3c680cbff305cf3818ac2925a3447937" name="a3c680cbff305cf3818ac2925a3447937"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3c680cbff305cf3818ac2925a3447937">&#9670;&#160;</a></span>arena_init()</h2>
+<a id="ada97550fb35e75aa9886a427a9f6b068" name="ada97550fb35e75aa9886a427a9f6b068"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada97550fb35e75aa9886a427a9f6b068">&#9670;&#160;</a></span>arena_init()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -780,7 +723,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Allocates a block of memory of the specified size within the arena. </p>
-<p>The returned pointer is aligned to ARENA_ALIGNMENT.</p>
+<p>The returned pointer is aligned to ARENA_ALIGNMENT. Nothing is allocated if size is 0.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
@@ -788,7 +731,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the allocated memory, or NULL if allocation fails. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the allocated memory, or NULL if size is 0 or allocation fails. </dd></dl>
 
 </div>
 </div>
@@ -843,7 +786,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Reallocates a block of memory to a new size within the arena. </p>
-<p>If the arena is managed, shrinking happens in place. The block keeps its old size if there is no spare block to track the released memory. If reallocation fails, the existing block is unchanged.</p>
+<p>If the arena is managed, shrinking happens in place. The block keeps its old size if there is no spare block to track the released memory. Growing also happens in place if the next block is free and large enough. If reallocation fails, the existing block is unchanged.</p>
+<p>Unlike some implementations of realloc(), a size of 0 does not free the block. It returns NULL and leaves the block unchanged; use <a class="el" href="#a9a5e02bc473033a7d5b041909dee4ccf" title="Frees a block of memory within the arena.">arena_free()</a> to release it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
@@ -852,7 +796,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the reallocated memory, or NULL on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the reallocated memory, or NULL if size is 0, p is not a block in use (managed mode only) or on failure. </dd></dl>
 
 </div>
 </div>
@@ -890,7 +834,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, ARENA_FAILURE if the block is not found. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, ARENA_FAILURE if no block in use is found. </dd></dl>
 
 </div>
 </div>

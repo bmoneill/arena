@@ -106,8 +106,6 @@ Data Fields</h2></td></tr>
 <tr class="memdesc:add9af9569af79ec26dd741fb226b38ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pointer to the current position in the memory block.  <br /></td></tr>
 <tr class="memitem:a8ca95a449ed7cb88f5e047a210a45023" id="r_a8ca95a449ed7cb88f5e047a210a45023"><td class="memItemLeft" align="right" valign="top"><a class="el" href="arena_8h.html#a1f65dfaf0a520389a01a4f21b8849b32">ArenaBlock</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ca95a449ed7cb88f5e047a210a45023">head</a></td></tr>
 <tr class="memdesc:a8ca95a449ed7cb88f5e047a210a45023"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pointer to the head block of the arena.  <br /></td></tr>
-<tr class="memitem:a103fe1fcacccda7d9cdacde44721faef" id="r_a103fe1fcacccda7d9cdacde44721faef"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a103fe1fcacccda7d9cdacde44721faef">idx</a></td></tr>
-<tr class="memdesc:a103fe1fcacccda7d9cdacde44721faef"><td class="mdescLeft">&#160;</td><td class="mdescRight">The index of the current block within the arena.  <br /></td></tr>
 <tr class="memitem:a854352f53b148adc24983a58a1866d66" id="r_a854352f53b148adc24983a58a1866d66"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a854352f53b148adc24983a58a1866d66">size</a></td></tr>
 <tr class="memdesc:a854352f53b148adc24983a58a1866d66"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of the memory block in bytes.  <br /></td></tr>
 <tr class="memitem:af53000b4de740c75311f31c1fd96b786" id="r_af53000b4de740c75311f31c1fd96b786"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af53000b4de740c75311f31c1fd96b786">maxBlocks</a></td></tr>
@@ -117,7 +115,7 @@ Data Fields</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </p>
-<p>This structure represents an arena of memory. It contains information about the arena's memory, pointer, head block, index, size, maximum block count, and management status. </p>
+<p>This structure represents an arena of memory. It contains information about the arena's memory, pointer, head block, size, maximum block count, and management status. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Field Documentation</h2>
 <a id="a8ca95a449ed7cb88f5e047a210a45023" name="a8ca95a449ed7cb88f5e047a210a45023"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8ca95a449ed7cb88f5e047a210a45023">&#9670;&#160;</a></span>head</h2>
@@ -132,22 +130,6 @@ Data Fields</h2></td></tr>
 </div><div class="memdoc">
 
 <p>A pointer to the head block of the arena. </p>
-
-</div>
-</div>
-<a id="a103fe1fcacccda7d9cdacde44721faef" name="a103fe1fcacccda7d9cdacde44721faef"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a103fe1fcacccda7d9cdacde44721faef">&#9670;&#160;</a></span>idx</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t idx</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>The index of the current block within the arena. </p>
 
 </div>
 </div>
