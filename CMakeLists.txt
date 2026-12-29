@@ -3,6 +3,7 @@ project("libarena" C)
 include(CTest)
 
 option(TEST "Enable tests" OFF)
+option(BENCH "Build benchmarks" OFF)
 
 execute_process(
     COMMAND git rev-parse --short HEAD
@@ -39,4 +40,7 @@ endfunction()
 Build_Library()
 if(TEST)
   Build_Tests()
+endif()
+if(BENCH)
+  add_subdirectory(bench)
 endif()
