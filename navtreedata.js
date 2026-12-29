@@ -34,10 +34,13 @@ var NAVTREE =
         [ "Steps", "index.html#autotoc_md5", null ]
       ] ],
       [ "Testing", "index.html#autotoc_md6", null ],
-      [ "Documentation", "index.html#autotoc_md7", null ],
-      [ "Further Reading", "index.html#autotoc_md8", null ],
-      [ "Bugs", "index.html#autotoc_md9", null ],
-      [ "License", "index.html#autotoc_md10", null ],
+      [ "Benchmarks", "index.html#autotoc_md7", [
+        [ "Sample Run", "index.html#autotoc_md8", null ]
+      ] ],
+      [ "Documentation", "index.html#autotoc_md9", null ],
+      [ "Further Reading", "index.html#autotoc_md10", null ],
+      [ "Bugs", "index.html#autotoc_md11", null ],
+      [ "License", "index.html#autotoc_md12", null ],
       [ "Data Structures", "annotated.html", "annotated_dup" ],
       [ "Data Structure Index", "classes.html", null ],
       [ "Data Fields", "functions.html", [

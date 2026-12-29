@@ -102,6 +102,7 @@ Table of Contents</h2>
 <li>Features</li>
 <li>Building</li>
 <li>Testing</li>
+<li>Benchmarks</li>
 <li>Library Documentation</li>
 <li>Further Reading</li>
 <li>Bugs</li>
@@ -142,18 +143,58 @@ Testing</h2>
 <div class="line">cd build</div>
 <div class="line">ctest --verbose</div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md7"></a>
+Benchmarks</h2>
+<p><code>bench/bench.c</code> compares arena with the C library's <code>malloc</code> and <code>free</code>. It requires a POSIX system for <code>clock_gettime</code>.</p>
+<div class="fragment"><div class="line">cmake -S . -B build -DBENCH=ON -DTEST=OFF -DCMAKE_BUILD_TYPE=Release</div>
+<div class="line">cmake --build build</div>
+<div class="line">./build/bench/arena_bench</div>
+</div><!-- fragment --><p>Keep tests disabled, since <code>-DTEST=ON</code> adds sanitizers and coverage instrumentation.</p>
+<p>It reports the median time in nanoseconds for two workloads:</p>
+<ul>
+<li>Bulk: allocate <code>n</code> blocks, then release them all (<code>arena_clear</code> for arenas).</li>
+<li>Churn: keep <code>n</code> blocks live, and repeatedly free a random one and allocate a replacement. Unmanaged arenas cannot free single blocks, so they are not included.</li>
+</ul>
+<p>Arenas are created before timing starts. Unmanaged arenas are much faster than <code>malloc</code>. Managed arenas search their blocks linearly, so they are slower than <code>malloc</code>, and the gap grows with the number of blocks.</p>
+<h3><a class="anchor" id="autotoc_md8"></a>
+Sample Run</h3>
+<p>Release build on an Apple A18 Pro (macOS 27.3.1, Apple clang 21.0.0). Results vary between machines.</p>
+<div class="fragment"><div class="line">Bulk: ns per allocation, including release</div>
+<div class="line">      n   size     malloc  unmanaged    managed</div>
+<div class="line">    100     16       17.9        1.9       59.9</div>
+<div class="line">   1000     16       12.5        2.0      582.6</div>
+<div class="line">  10000     16       12.3        1.9     7085.9</div>
+<div class="line">    100     64       12.2        1.8       56.1</div>
+<div class="line">   1000     64       12.8        1.8      546.8</div>
+<div class="line">  10000     64       12.7        2.2     7102.8</div>
+<div class="line">    100   1024       19.7        1.9       57.7</div>
+<div class="line">   1000   1024       25.2        2.0      559.1</div>
+<div class="line">  10000   1024       25.5        2.0     7123.2</div>
+<div class="line"> </div>
+<div class="line">Churn (64 B): ns per free and allocation</div>
+<div class="line">   live     malloc    managed</div>
+<div class="line">    100       12.7       85.5</div>
+<div class="line">   1000       18.4      798.2</div>
+<div class="line">  10000       26.6    11552.0</div>
+<div class="line"> </div>
+<div class="line">Churn (16-256 B): ns per free and allocation</div>
+<div class="line">   live     malloc    managed</div>
+<div class="line">    100       24.9      201.1</div>
+<div class="line">   1000       25.5     1213.8</div>
+<div class="line">  10000       40.4    33488.0</div>
+</div><!-- fragment --><p>In this run, unmanaged arenas were about 6 to 13 times faster than <code>malloc</code> in the bulk workload.</p>
+<h2><a class="anchor" id="autotoc_md9"></a>
 Documentation</h2>
 <p><a href="https://bmoneill.github.io/arena/">Library documentation is available here</a>.</p>
-<h2><a class="anchor" id="autotoc_md8"></a>
+<h2><a class="anchor" id="autotoc_md10"></a>
 Further Reading</h2>
 <ul>
 <li><a href="https://youtu.be/6kB_fko6SIg">Fallout's Memory Model</a></li>
 <li><a href="https://www.rfleury.com/p/untangling-lifetimes-the-arena-allocator">Untangling Lifetimes: The Arena Allocator</a></li>
 </ul>
-<h2><a class="anchor" id="autotoc_md9"></a>
+<h2><a class="anchor" id="autotoc_md11"></a>
 Bugs</h2>
 <p>If you find a bug, submit an issue, PR, or email me with a description and/or patch.</p>
-<h2><a class="anchor" id="autotoc_md10"></a>
+<h2><a class="anchor" id="autotoc_md12"></a>
 License</h2>
 <p>Copyright (c) 2025-2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See [LICENSE](LICENSE) for the license terms. </p>
 </div></div><!-- PageDoc -->
