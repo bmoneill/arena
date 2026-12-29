@@ -26,21 +26,26 @@ var NAVTREE =
 [
   [ "libarena", "index.html", [
     [ "Data Structures", "annotated.html", [
-      [ "Table of Contents", "index.html#autotoc_md0", null ],
-      [ "Overview", "index.html#autotoc_md1", null ],
-      [ "Features", "index.html#autotoc_md2", null ],
-      [ "Building", "index.html#autotoc_md3", [
-        [ "Requirements", "index.html#autotoc_md4", null ],
-        [ "Steps", "index.html#autotoc_md5", null ]
+      [ "Table of Contents", "index.html#table-of-contents", null ],
+      [ "Overview", "index.html#overview", null ],
+      [ "Features", "index.html#features", null ],
+      [ "Building", "index.html#building", [
+        [ "Requirements", "index.html#requirements", null ],
+        [ "Steps", "index.html#steps", null ]
       ] ],
-      [ "Testing", "index.html#autotoc_md6", null ],
-      [ "Benchmarks", "index.html#autotoc_md7", [
-        [ "Sample Run", "index.html#autotoc_md8", null ]
+      [ "Usage", "index.html#usage", [
+        [ "Including and Linking", "index.html#including-and-linking", null ],
+        [ "Managed and Unmanaged Arenas", "index.html#managed-and-unmanaged-arenas", null ],
+        [ "Block Limits", "index.html#block-limits", null ]
       ] ],
-      [ "Documentation", "index.html#autotoc_md9", null ],
-      [ "Further Reading", "index.html#autotoc_md10", null ],
-      [ "Bugs", "index.html#autotoc_md11", null ],
-      [ "License", "index.html#autotoc_md12", null ],
+      [ "Testing", "index.html#testing", null ],
+      [ "Benchmarks", "index.html#benchmarks", [
+        [ "Sample Run", "index.html#sample-run", null ]
+      ] ],
+      [ "Documentation", "index.html#documentation", null ],
+      [ "Further Reading", "index.html#further-reading", null ],
+      [ "Bugs", "index.html#bugs", null ],
+      [ "License", "index.html#license", null ],
       [ "Data Structures", "annotated.html", "annotated_dup" ],
       [ "Data Structure Index", "classes.html", null ],
       [ "Data Fields", "functions.html", [
@@ -67,5 +72,6 @@ var NAVTREEINDEX =
 "annotated.html"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

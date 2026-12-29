@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['size_0',['size',['../structarena__block__s.html#a854352f53b148adc24983a58a1866d66',1,'arena_block_s::size()'],['../structArena.html#a854352f53b148adc24983a58a1866d66',1,'Arena::size()']]],
-  ['status_1',['status',['../structarena__block__s.html#adbf2de760ac138ca8bdaae37c2660bc5',1,'arena_block_s']]]
+  ['p_0',['p',['../unionArenaMaxAlign.html#a117104b82864d3b23ec174af6d392709',1,'ArenaMaxAlign']]],
+  ['prev_1',['prev',['../structarena__block__s.html#a4bce73f2cc35e19af10586dfadf49e1e',1,'arena_block_s']]],
+  ['ptr_2',['ptr',['../structArena.html#add9af9569af79ec26dd741fb226b38ba',1,'Arena']]]
 ];

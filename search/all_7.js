@@ -1,6 +1,9 @@
 var searchData=
 [
-  ['managed_0',['managed',['../structArena.html#a785341e1d98c9c1ceafd8cdffec5e0b3',1,'Arena']]],
-  ['maxblocks_1',['maxBlocks',['../structArena.html#af53000b4de740c75311f31c1fd96b786',1,'Arena']]],
-  ['mem_2',['mem',['../structArena.html#a5f00e9b1b039412bb144bae39e66b97a',1,'Arena']]]
+  ['l_0',['l',['../unionArenaMaxAlign.html#afab710f2621715502b379f2da5107db9',1,'ArenaMaxAlign']]],
+  ['ld_1',['ld',['../unionArenaMaxAlign.html#a9593ff763188513a308b0babc09bc8db',1,'ArenaMaxAlign']]],
+  ['libarena_2',['libarena',['../index.html',1,'']]],
+  ['license_3',['License',['../index.html#license',1,'']]],
+  ['limits_4',['Block Limits',['../index.html#block-limits',1,'']]],
+  ['linking_5',['Including and Linking',['../index.html#including-and-linking',1,'']]]
 ];
