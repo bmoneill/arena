@@ -17,9 +17,10 @@ typedef enum {
 } ArenaStatus;
 
 /**
- * @brief No tag placeholder.
+ * @brief Tag of a block that has none. It differs from ARENA_FAILURE, so that arena_get_tag() can tell
+ * an untagged block from a missing one.
  */
-#define ARENA_TAG_NONE (-1)
+#define ARENA_TAG_NONE (-2)
 
 /**
  * @brief Success status.
@@ -81,7 +82,7 @@ typedef struct arena_block_s {
  */
 typedef struct {
     void*       mem; //!< A pointer to the memory block of the arena.
-    void*       ptr; //!< A pointer to the current position in the memory block.
+    void*       ptr; //!< The current position in an unmanaged arena. Managed arenas do not move it.
     ArenaBlock* head; //!< A pointer to the head block of the arena.
     size_t      size; //!< The size of the memory block in bytes.
     size_t      maxBlocks; //!< The maximum number of blocks that can be allocated in the arena.
@@ -169,8 +170,8 @@ int arena_destroy(Arena* arena);
  *
  * @param arena Pointer to the Arena structure.
  * @param block Pointer to the ArenaBlock to free.
- * @return Pointer to the next ArenaBlock after the freed space, or NULL if there is none or an
- * argument is NULL.
+ * @return Pointer to the next ArenaBlock after the freed space, or NULL if there is none, an argument
+ * is NULL or block no longer describes a block because it has been merged into another one.
  */
 ArenaBlock* arena_free_block(Arena* arena, ArenaBlock* block);
 
@@ -246,7 +247,8 @@ void* arena_calloc(Arena* arena, size_t num, size_t size);
  *
  * If the arena is managed, shrinking happens in place. The block keeps its old size if there is no
  * spare block to track the released memory. Growing also happens in place if the next block is free
- * and large enough. If reallocation fails, the existing block is unchanged.
+ * and large enough. The block keeps its tag, also when it moves. If reallocation fails, the existing
+ * block is unchanged.
  *
  * Unlike some implementations of realloc(), a size of 0 does not free the block. It returns NULL and
  * leaves the block unchanged; use arena_free() to release it.
@@ -280,7 +282,8 @@ int arena_free(Arena* arena, void* p);
  *
  * @param arena Pointer to the Arena structure.
  * @param p Pointer to the memory block.
- * @return The tag of the block, or ARENA_FAILURE if no block in use is found.
+ * @return The tag of the block, ARENA_TAG_NONE if it has none, or ARENA_FAILURE if no block in use is
+ * found.
  */
 int arena_get_tag(Arena* arena, void* p);
 
@@ -291,8 +294,9 @@ int arena_get_tag(Arena* arena, void* p);
  *
  * @param arena Pointer to the Arena structure.
  * @param p Pointer to the memory block.
- * @param tag The tag value to set.
- * @return ARENA_SUCCESS on success, ARENA_FAILURE if no block in use is found.
+ * @param tag The tag value to set, or ARENA_TAG_NONE to remove the tag. ARENA_FAILURE is reserved.
+ * @return ARENA_SUCCESS on success, ARENA_FAILURE if no block in use is found or tag is
+ * ARENA_FAILURE.
  */
 int arena_set_tag(Arena* arena, void* p, int tag);
 
@@ -302,18 +306,21 @@ int arena_set_tag(Arena* arena, void* p, int tag);
  * This function can only be used if the arena is in managed mode.
  *
  * @param arena Pointer to the Arena structure.
- * @param tag The tag value to collect.
+ * @param tag The tag value to collect. Nothing is freed for ARENA_TAG_NONE.
  */
 void arena_collect_tag(Arena* arena, int tag);
 
 /**
  * @brief Retrieves the n-th block with the specified tag.
  *
+ * Only blocks in use are counted, in memory order, so block 0 has the lowest address. ARENA_TAG_NONE
+ * finds untagged blocks.
+ *
  * This function can only be used if the arena is in managed mode.
  *
  * @param arena Pointer to the Arena structure.
  * @param tag The tag value to search for.
- * @param n The index of the block to retrieve.
+ * @param n The index of the block to retrieve, counting from 0.
  * @return Pointer to the n-th ArenaBlock with the specified tag, or NULL if not found.
  */
 ArenaBlock* arena_get_block_by_tag(Arena* arena, int tag, int n);
@@ -321,11 +328,13 @@ ArenaBlock* arena_get_block_by_tag(Arena* arena, int tag, int n);
 /**
  * @brief Retrieves the pointer to the n-th block with the specified tag.
  *
+ * Blocks are counted as in arena_get_block_by_tag().
+ *
  * This function can only be used if the arena is in managed mode.
  *
  * @param arena Pointer to the Arena structure.
  * @param tag The tag value to search for.
- * @param n The index of the block to retrieve.
+ * @param n The index of the block to retrieve, counting from 0.
  * @return Pointer to the n-th memory block with the specified tag, or NULL if not found.
  */
 void* arena_get_ptr_by_tag(Arena* arena, int tag, int n);

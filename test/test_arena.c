@@ -903,7 +903,7 @@ void test_arena_print_managed(void) {
     capture_print(out, sizeof(out));
     TEST_ASSERT_NOT_NULL(strstr(out, "Arena Blocks:"));
     TEST_ASSERT_NOT_NULL(strstr(out, "0\t32\tUSED\t7"));
-    TEST_ASSERT_NOT_NULL(strstr(out, "32\t992\tFREE\t-1"));
+    TEST_ASSERT_NOT_NULL(strstr(out, "32\t992\tFREE\t-2"));
 }
 
 void test_arena_print_unmanaged(void) {
@@ -930,6 +930,93 @@ void test_arena_get_ptr_by_tag(void) {
 void test_arena_get_ptr_by_tag_unmanaged(void) {
     INIT_UNMANAGED(1024);
     TEST_ASSERT_NULL(arena_get_ptr_by_tag(arena, 8, 0));
+}
+
+/** @brief A block that has to move keeps its tag. */
+void test_arena_realloc_managed_move_keeps_tag(void) {
+    INIT_MANAGED(1024, 8);
+    void* p = arena_malloc(arena, 16);
+    TEST_ASSERT_NOT_NULL(arena_malloc(arena, 16));
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_set_tag(arena, p, 7));
+
+    void* moved = arena_realloc(arena, p, 64);
+    TEST_ASSERT_NOT_NULL(moved);
+    TEST_ASSERT_TRUE(moved != p);
+    TEST_ASSERT_EQUAL(7, arena_get_tag(arena, moved));
+    assert_block_list_valid();
+}
+
+/** @brief An untagged block is told apart from a missing one. */
+void test_arena_get_tag_untagged(void) {
+    INIT_MANAGED(1024, 8);
+    char* p = arena_malloc(arena, 16);
+
+    TEST_ASSERT_NOT_EQUAL(ARENA_FAILURE, ARENA_TAG_NONE);
+    TEST_ASSERT_EQUAL(ARENA_TAG_NONE, arena_get_tag(arena, p));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_get_tag(arena, p + 1));
+
+    // ARENA_FAILURE cannot be used as a tag, while ARENA_TAG_NONE removes one
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_set_tag(arena, p, 5));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_set_tag(arena, p, ARENA_FAILURE));
+    TEST_ASSERT_EQUAL(5, arena_get_tag(arena, p));
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_set_tag(arena, p, ARENA_TAG_NONE));
+    TEST_ASSERT_EQUAL(ARENA_TAG_NONE, arena_get_tag(arena, p));
+}
+
+/** @brief Untagged blocks can be looked up, but not collected. */
+void test_arena_collect_tag_none(void) {
+    INIT_MANAGED(1024, 8);
+    void* p = arena_malloc(arena, 16);
+
+    arena_collect_tag(arena, ARENA_TAG_NONE);
+    TEST_ASSERT_EQUAL(ARENA_STATUS_USED, arena_get_block(arena, p)->status);
+    TEST_ASSERT_EQUAL_PTR(p, arena_get_ptr_by_tag(arena, ARENA_TAG_NONE, 0));
+}
+
+/** @brief Matches are counted in memory order, whichever entries track the blocks. */
+void test_arena_get_by_tag_memory_order(void) {
+    INIT_MANAGED(1024, 8);
+    void* first = arena_malloc(arena, 64);
+    void* last  = arena_malloc(arena, 16);
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_free(arena, first));
+
+    // Splitting the hole tracks these two with entries out of order
+    void* a = arena_malloc(arena, 16);
+    void* b = arena_malloc(arena, 16);
+    arena_set_tag(arena, a, 1);
+    arena_set_tag(arena, b, 1);
+    arena_set_tag(arena, last, 1);
+
+    TEST_ASSERT_EQUAL_PTR(a, arena_get_ptr_by_tag(arena, 1, 0));
+    TEST_ASSERT_EQUAL_PTR(b, arena_get_ptr_by_tag(arena, 1, 1));
+    TEST_ASSERT_EQUAL_PTR(last, arena_get_ptr_by_tag(arena, 1, 2));
+    TEST_ASSERT_NULL(arena_get_ptr_by_tag(arena, 1, 3));
+}
+
+/** @brief Freeing a merged-away entry again must leave it available for later blocks. */
+void test_arena_free_block_merged_entry(void) {
+    INIT_MANAGED(1024, 3);
+    ArenaBlock* a = arena_alloc(arena, 16);
+    ArenaBlock* b = arena_alloc(arena, 16);
+
+    arena_free_block(arena, a);
+    arena_free_block(arena, b);
+    TEST_ASSERT_NULL(arena_free_block(arena, b));
+    TEST_ASSERT_EQUAL(ARENA_STATUS_UNDEFINED, b->status);
+
+    TEST_ASSERT_NOT_NULL(arena_alloc(arena, 16));
+    TEST_ASSERT_NOT_NULL(arena_alloc(arena, 16));
+    assert_block_list_valid();
+}
+
+/** @brief The position pointer is set in both modes. */
+void test_arena_init_sets_ptr(void) {
+    for (int managed = 0; managed <= 1; managed++) {
+        arena = arena_init(64, 4, managed);
+        TEST_ASSERT_EQUAL_PTR(arena->mem, arena->ptr);
+        arena_destroy(arena);
+        arena = NULL;
+    }
 }
 
 void test_arena_version(void) { TEST_ASSERT_EQUAL_STRING(ARENA_VERSION, arena_version()); }

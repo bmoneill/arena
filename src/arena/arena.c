@@ -32,6 +32,7 @@ Arena* arena_init(size_t size, size_t maxBlocks, int managed) {
         free(arena);
         return NULL;
     }
+    arena->ptr = arena->mem;
 
     if (managed) {
         if (!(arena->head = (ArenaBlock*) malloc(sizeof(ArenaBlock) * maxBlocks))) {
@@ -42,7 +43,6 @@ Arena* arena_init(size_t size, size_t maxBlocks, int managed) {
         arena_reset_blocks(arena);
     } else {
         arena->head = NULL;
-        arena->ptr  = arena->mem;
     }
 
     return arena;
@@ -122,7 +122,7 @@ void arena_print(Arena* arena) {
 }
 
 ArenaBlock* arena_free_block(Arena* arena, ArenaBlock* block) {
-    if (!arena || !block || !arena->managed) {
+    if (!arena || !block || !arena->managed || block->status == ARENA_STATUS_UNDEFINED) {
         return NULL;
     }
 
@@ -279,6 +279,7 @@ void* arena_realloc(Arena* arena, void* p, size_t size) {
             return NULL;
         }
         arena_block_copy(arena, newBlock, block);
+        newBlock->tag = block->tag;
         arena_free_block(arena, block);
         return arena_block_ptr(arena, newBlock);
     }
@@ -312,7 +313,8 @@ int arena_get_tag(Arena* arena, void* p) {
 }
 
 int arena_set_tag(Arena* arena, void* p, int tag) {
-    if (!arena || !arena->managed) {
+    // ARENA_FAILURE is what arena_get_tag() returns when there is no block
+    if (!arena || !arena->managed || tag == ARENA_FAILURE) {
         return ARENA_FAILURE;
     }
 
@@ -326,7 +328,7 @@ int arena_set_tag(Arena* arena, void* p, int tag) {
 }
 
 void arena_collect_tag(Arena* arena, int tag) {
-    if (!arena || !arena->managed) {
+    if (!arena || !arena->managed || tag == ARENA_TAG_NONE) {
         return;
     }
 
@@ -342,8 +344,8 @@ ArenaBlock* arena_get_block_by_tag(Arena* arena, int tag, int n) {
     }
 
     int count = 0;
-    for (size_t i = 0; i < arena->maxBlocks; i++) {
-        ArenaBlock* block = &arena->head[i];
+    // The list is in memory order, unlike the block array
+    for (ArenaBlock* block = arena->head; block; block = block->next) {
         if (block->tag == tag && block->status == ARENA_STATUS_USED) {
             if (count == n) {
                 return block;
