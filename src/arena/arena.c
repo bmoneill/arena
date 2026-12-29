@@ -9,16 +9,10 @@ static void        arena_reset_blocks(Arena* arena);
 static void        arena_merge_next(ArenaBlock* block);
 static int         arena_split_block(Arena* arena, ArenaBlock* block, size_t size);
 static size_t      arena_round_size(size_t size, size_t limit);
+static ArenaBlock* arena_get_used_block(Arena* arena, void* p);
 
-/**
- * @brief Initializes an Arena with a given size.
- *
- * @param size The total size of the arena to allocate.
- * @param maxBlocks The maximum number of blocks that can be allocated at once.
- * @param managed If non-zero, the arena will manage blocks, allowing for freeing and dynamic reallocation.
- * @return A pointer to the initialized Arena structure, or NULL on failure. A managed arena needs
- * maxBlocks to be at least 1.
- */
+// The public functions are documented in arena.h
+
 Arena* arena_init(size_t size, size_t maxBlocks, int managed) {
     Arena* arena;
 
@@ -30,7 +24,6 @@ Arena* arena_init(size_t size, size_t maxBlocks, int managed) {
         return NULL;
     }
 
-    arena->idx       = 0;
     arena->size      = size;
     arena->maxBlocks = maxBlocks;
     arena->managed   = managed;
@@ -55,17 +48,11 @@ Arena* arena_init(size_t size, size_t maxBlocks, int managed) {
     return arena;
 }
 
-/**
- * @brief Clears the arena.
- *
- * This function clears the arena.
- * - If the arena is managed, it resets all blocks to their initial state.
- * - If the arena is unmanaged, it simply resets the pointer to the start of the memory block.
- *
- * @param arena Pointer to the Arena structure to clear.
- * @return ARENA_SUCCESS.
- */
 int arena_clear(Arena* arena) {
+    if (!arena) {
+        return ARENA_FAILURE;
+    }
+
     if (arena->managed) {
         arena_reset_blocks(arena);
         return ARENA_SUCCESS;
@@ -74,13 +61,11 @@ int arena_clear(Arena* arena) {
     return ARENA_SUCCESS;
 }
 
-/**
- * @brief Destroys the given Arena, freeing all associated memory.
- *
- * @param arena Pointer to the Arena structure to destroy.
- * @return ARENA_SUCCESS on success.
- */
 int arena_destroy(Arena* arena) {
+    if (!arena) {
+        return ARENA_SUCCESS;
+    }
+
     if (arena->mem) {
         free(arena->mem);
     }
@@ -93,22 +78,18 @@ int arena_destroy(Arena* arena) {
     return ARENA_SUCCESS;
 }
 
-/**
- * @brief Dumps the raw memory of the arena to the given file stream.
- *
- * @param arena Pointer to the Arena structure.
- * @param f File stream to write the memory dump to.
- */
-void arena_dump(Arena* arena, FILE* f) { fwrite(arena->mem, 1, arena->size, f); }
+int arena_dump(Arena* arena, FILE* f) {
+    if (!arena || !f || fwrite(arena->mem, 1, arena->size, f) != arena->size) {
+        return ARENA_FAILURE;
+    }
+    return ARENA_SUCCESS;
+}
 
-/**
- * @brief Prints a human-readable representation of the arena's blocks to stdout.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- */
 void arena_print(Arena* arena) {
+    if (!arena) {
+        return;
+    }
+
     if (!arena->managed) {
         printf("Error: Arena is not managed.\n");
         return;
@@ -140,20 +121,8 @@ void arena_print(Arena* arena) {
     }
 }
 
-/**
- * @brief Free the given block of memory and return the next one
- *
- * Free neighbors are merged into a single block. If the previous block is free, it absorbs the given
- * one, so the given pointer must not be used afterwards.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- * @param block Pointer to the ArenaBlock to free.
- * @return Pointer to the next ArenaBlock after the freed space, or NULL if there is none.
- */
 ArenaBlock* arena_free_block(Arena* arena, ArenaBlock* block) {
-    if (!arena->managed) {
+    if (!arena || !block || !arena->managed) {
         return NULL;
     }
 
@@ -173,17 +142,8 @@ ArenaBlock* arena_free_block(Arena* arena, ArenaBlock* block) {
     return block->next;
 }
 
-/**
- * @brief Retrieves the ArenaBlock corresponding to the given pointer.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- * @param p Pointer to the memory block.
- * @return Pointer to the corresponding ArenaBlock, or NULL if not found.
- */
 ArenaBlock* arena_get_block(Arena* arena, void* p) {
-    if (!arena->managed) {
+    if (!arena || !p || !arena->managed) {
         return NULL;
     }
 
@@ -200,19 +160,8 @@ ArenaBlock* arena_get_block(Arena* arena, void* p) {
     return NULL;
 }
 
-/**
- * @brief Allocates a block of memory of the specified size within the arena.
- *
- * This function can only be used if the arena is in managed mode. The block's size is rounded up to a
- * multiple of ARENA_ALIGNMENT, except at the end of an arena that has no room for the padding. If all
- * maxBlocks blocks are in use, only a free block of exactly the rounded size can be allocated.
- *
- * @param arena Pointer to the Arena structure.
- * @param size Size of the memory block to allocate.
- * @return Pointer to the allocated ArenaBlock, or NULL if allocation fails.
- */
 ArenaBlock* arena_alloc(Arena* arena, size_t size) {
-    if (!arena->managed) {
+    if (!arena || !arena->managed || size == 0) {
         return NULL;
     }
 
@@ -230,16 +179,12 @@ ArenaBlock* arena_alloc(Arena* arena, size_t size) {
     return NULL;
 }
 
-/**
- * @brief Allocates a block of memory of the specified size within the arena.
- *
- * The returned pointer is aligned to ARENA_ALIGNMENT.
- *
- * @param arena Pointer to the Arena structure.
- * @param size Size of the memory block to allocate.
- * @return Pointer to the allocated memory, or NULL if allocation fails.
- */
 void* arena_malloc(Arena* arena, size_t size) {
+    // An empty allocation would share its address with the next one
+    if (!arena || size == 0) {
+        return NULL;
+    }
+
     if (!arena->managed) {
         void*  oldHead = arena->ptr;
         size_t oldSize = (size_t) (arena->ptr) - (size_t) (arena->mem);
@@ -255,17 +200,9 @@ void* arena_malloc(Arena* arena, size_t size) {
         return NULL;
     }
 
-    return ARENA_PTR(arena, block);
+    return arena_block_ptr(arena, block);
 }
 
-/**
- * @brief Allocates memory for an array of elements, initializing all bytes to zero.
- *
- * @param arena Pointer to the Arena structure.
- * @param num Number of elements to allocate.
- * @param size Size of each element.
- * @return Pointer to the allocated memory, or NULL on failure.
- */
 void* arena_calloc(Arena* arena, size_t num, size_t size) {
     if (size != 0 && num > SIZE_MAX / size) {
         return NULL;
@@ -279,18 +216,11 @@ void* arena_calloc(Arena* arena, size_t num, size_t size) {
     return result;
 }
 
-/**
- * @brief Reallocates a block of memory to a new size within the arena.
- *
- * If the arena is managed, shrinking happens in place. The block keeps its old size if there is no
- * spare block to track the released memory. If reallocation fails, the existing block is unchanged.
- *
- * @param arena Pointer to the Arena structure.
- * @param p Pointer to the existing memory block, or NULL to allocate a new one.
- * @param size New size for the memory block.
- * @return Pointer to the reallocated memory, or NULL on failure.
- */
 void* arena_realloc(Arena* arena, void* p, size_t size) {
+    if (!arena || size == 0) {
+        return NULL;
+    }
+
     if (!p) {
         return arena_malloc(arena, size);
     }
@@ -305,9 +235,9 @@ void* arena_realloc(Arena* arena, void* p, size_t size) {
         return newP;
     }
 
-    ArenaBlock* block = arena_get_block(arena, p);
+    ArenaBlock* block = arena_get_used_block(arena, p);
     if (!block) {
-        // Invalid block
+        // Invalid or freed block
         return NULL;
     }
 
@@ -332,35 +262,36 @@ void* arena_realloc(Arena* arena, void* p, size_t size) {
         return p;
     } else {
         // New size greater than old size
+        if (block->next && block->next->status == ARENA_STATUS_FREE
+            && block->next->size >= size - block->size) {
+            // Grow into the next block
+            size = arena_round_size(size, block->size + block->next->size);
+            arena_merge_next(block);
+            if (size < block->size) {
+                // Cannot fail, since merging released a spare block
+                arena_split_block(arena, block, size);
+            }
+            return p;
+        }
+
         ArenaBlock* newBlock = arena_alloc(arena, size);
         if (!newBlock) {
             return NULL;
         }
-        ARENA_COPY(arena, newBlock, block);
+        arena_block_copy(arena, newBlock, block);
         arena_free_block(arena, block);
-        return ARENA_PTR(arena, newBlock);
+        return arena_block_ptr(arena, newBlock);
     }
-    return NULL;
 }
 
-/**
- * @brief Frees a block of memory within the arena.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- * @param p Pointer to the memory block to free.
- * @return ARENA_SUCCESS on success, ARENA_FAILURE on failure.
- */
 int arena_free(Arena* arena, void* p) {
-    if (!arena->managed) {
+    if (!arena || !arena->managed) {
         return ARENA_FAILURE;
     }
 
-    ArenaBlock* tmp;
-    ArenaBlock* block = arena_get_block(arena, p);
+    ArenaBlock* block = arena_get_used_block(arena, p);
     if (!block) {
-        // Couldn't find block from pointer
+        // Couldn't find a used block from pointer
         return ARENA_FAILURE;
     }
 
@@ -368,43 +299,24 @@ int arena_free(Arena* arena, void* p) {
     return ARENA_SUCCESS;
 }
 
-/**
- * @brief Retrieves the tag associated with a memory block.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- * @param p Pointer to the memory block.
- * @return The tag of the block, or ARENA_FAILURE if the block is not found.
- */
 int arena_get_tag(Arena* arena, void* p) {
-    if (!arena->managed) {
+    if (!arena || !arena->managed) {
         return ARENA_FAILURE;
     }
 
-    ArenaBlock* block = arena_get_block(arena, p);
+    ArenaBlock* block = arena_get_used_block(arena, p);
     if (block) {
         return block->tag;
     }
     return ARENA_FAILURE;
 }
 
-/**
- * @brief Sets the tag for a memory block.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- * @param p Pointer to the memory block.
- * @param tag The tag value to set.
- * @return ARENA_SUCCESS on success, ARENA_FAILURE if the block is not found.
- */
 int arena_set_tag(Arena* arena, void* p, int tag) {
-    if (!arena->managed) {
+    if (!arena || !arena->managed) {
         return ARENA_FAILURE;
     }
 
-    ArenaBlock* block = arena_get_block(arena, p);
+    ArenaBlock* block = arena_get_used_block(arena, p);
     if (block) {
         block->tag = tag;
         return ARENA_SUCCESS;
@@ -413,16 +325,8 @@ int arena_set_tag(Arena* arena, void* p, int tag) {
     return ARENA_FAILURE;
 }
 
-/**
- * @brief Frees all memory blocks with the specified tag.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- * @param tag The tag value to collect.
- */
 void arena_collect_tag(Arena* arena, int tag) {
-    if (!arena->managed) {
+    if (!arena || !arena->managed) {
         return;
     }
 
@@ -432,18 +336,8 @@ void arena_collect_tag(Arena* arena, int tag) {
     }
 }
 
-/**
- * @brief Retrieves the n-th block with the specified tag.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- * @param tag The tag value to search for.
- * @param n The index of the block to retrieve.
- * @return Pointer to the n-th ArenaBlock with the specified tag, or NULL if not found.
- */
 ArenaBlock* arena_get_block_by_tag(Arena* arena, int tag, int n) {
-    if (!arena->managed) {
+    if (!arena || !arena->managed) {
         return NULL;
     }
 
@@ -461,33 +355,18 @@ ArenaBlock* arena_get_block_by_tag(Arena* arena, int tag, int n) {
     return NULL;
 }
 
-/**
- * @brief Retrieves the pointer to the n-th block with the specified tag.
- *
- * This function can only be used if the arena is in managed mode.
- *
- * @param arena Pointer to the Arena structure.
- * @param tag The tag value to search for.
- * @param n The index of the block to retrieve.
- * @return Pointer to the n-th memory block with the specified tag, or NULL if not found.
- */
 void* arena_get_ptr_by_tag(Arena* arena, int tag, int n) {
-    if (!arena->managed) {
+    if (!arena || !arena->managed) {
         return NULL;
     }
 
     ArenaBlock* block = arena_get_block_by_tag(arena, tag, n);
     if (block) {
-        return ARENA_PTR(arena, block);
+        return arena_block_ptr(arena, block);
     }
     return NULL;
 }
 
-/**
- * @brief Retrieves the version of the arena library.
- *
- * @return String containing the version information.
- */
 const char* arena_version(void) { return ARENA_VERSION; }
 
 /**
@@ -500,6 +379,18 @@ const char* arena_version(void) { return ARENA_VERSION; }
 static size_t arena_round_size(size_t size, size_t limit) {
     size_t padding = (ARENA_ALIGNMENT - size % ARENA_ALIGNMENT) % ARENA_ALIGNMENT;
     return padding > limit - size ? limit : size + padding;
+}
+
+/**
+ * @brief Retrieves the block that starts at the given pointer, only if it is in use.
+ *
+ * @param arena Pointer to the Arena structure.
+ * @param p Pointer to the memory block.
+ * @return Pointer to the used ArenaBlock, or NULL if there is none.
+ */
+static ArenaBlock* arena_get_used_block(Arena* arena, void* p) {
+    ArenaBlock* block = arena_get_block(arena, p);
+    return block && block->status == ARENA_STATUS_USED ? block : NULL;
 }
 
 /**
