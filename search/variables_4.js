@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['prev_0',['prev',['../structarena__block__s.html#a4bce73f2cc35e19af10586dfadf49e1e',1,'arena_block_s']]],
-  ['ptr_1',['ptr',['../structArena.html#add9af9569af79ec26dd741fb226b38ba',1,'Arena']]]
+  ['idx_0',['idx',['../structarena__block__s.html#a103fe1fcacccda7d9cdacde44721faef',1,'arena_block_s::idx()'],['../structArena.html#a103fe1fcacccda7d9cdacde44721faef',1,'Arena::idx()']]]
 ];

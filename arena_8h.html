@@ -107,6 +107,12 @@ $(document).ready(function(){initNavTree('arena_8h.html',''); initResizable(); }
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Data Structures</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">union &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="unionArenaMaxAlign.html">ArenaMaxAlign</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Union of the types with the strictest alignment requirements. C99 has no max_align_t.  <a href="unionArenaMaxAlign.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structArenaAlignProbe.html">ArenaAlignProbe</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper for computing ARENA_ALIGNMENT.  <a href="structArenaAlignProbe.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structarena__block__s.html">arena_block_s</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structArena.html">Arena</a></td></tr>
@@ -127,6 +133,9 @@ Macros</h2></td></tr>
 <tr class="memitem:a78d9c75a31ffd984a1165184a0387d8a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="arena_8h.html#a78d9c75a31ffd984a1165184a0387d8a">ARENA_FAILURE</a>&#160;&#160;&#160;-1</td></tr>
 <tr class="memdesc:a78d9c75a31ffd984a1165184a0387d8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Failure status.  <br /></td></tr>
 <tr class="separator:a78d9c75a31ffd984a1165184a0387d8a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af616793ad7ebf0c3490fd35559880493"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="arena_8h.html#af616793ad7ebf0c3490fd35559880493">ARENA_ALIGNMENT</a>&#160;&#160;&#160;offsetof(<a class="el" href="structArenaAlignProbe.html">ArenaAlignProbe</a>, u)</td></tr>
+<tr class="memdesc:af616793ad7ebf0c3490fd35559880493"><td class="mdescLeft">&#160;</td><td class="mdescRight">Alignment of every pointer returned by an arena.  <br /></td></tr>
+<tr class="separator:af616793ad7ebf0c3490fd35559880493"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1401eed728b8651239ca7ae7532cac4e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="arena_8h.html#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a>(arena,  block)&#160;&#160;&#160;((void*) ((char*) arena-&gt;mem + block-&gt;idx))</td></tr>
 <tr class="memdesc:a1401eed728b8651239ca7ae7532cac4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get pointer from <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>.  <br /></td></tr>
 <tr class="separator:a1401eed728b8651239ca7ae7532cac4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -206,6 +215,22 @@ Functions</h2></td></tr>
 <tr class="separator:ac5653fdcfcb45582e491b9034bc4afab"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="af616793ad7ebf0c3490fd35559880493" name="af616793ad7ebf0c3490fd35559880493"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af616793ad7ebf0c3490fd35559880493">&#9670;&#160;</a></span>ARENA_ALIGNMENT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ARENA_ALIGNMENT&#160;&#160;&#160;offsetof(<a class="el" href="structArenaAlignProbe.html">ArenaAlignProbe</a>, u)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Alignment of every pointer returned by an arena. </p>
+
+</div>
+</div>
 <a id="aaad6996695161555281d4aa2fd9f0089" name="aaad6996695161555281d4aa2fd9f0089"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaad6996695161555281d4aa2fd9f0089">&#9670;&#160;</a></span>ARENA_COPY</h2>
 
@@ -401,7 +426,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Allocates a block of memory of the specified size within the arena. </p>
-<p>This function can only be used if the arena is in managed mode. If all maxBlocks blocks are in use, only a free block of exactly the specified size can be allocated.</p>
+<p>This function can only be used if the arena is in managed mode. The block's size is rounded up to a multiple of ARENA_ALIGNMENT, except at the end of an arena that has no room for the padding. If all maxBlocks blocks are in use, only a free block of exactly the rounded size can be allocated.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
@@ -881,7 +906,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>A pointer to the initialized <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure, or NULL on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A pointer to the initialized <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure, or NULL on failure. A managed arena needs maxBlocks to be at least 1. </dd></dl>
 
 </div>
 </div>
@@ -912,6 +937,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Allocates a block of memory of the specified size within the arena. </p>
+<p>The returned pointer is aligned to ARENA_ALIGNMENT.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
@@ -987,7 +1013,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
-    <tr><td class="paramname">p</td><td>Pointer to the existing memory block. </td></tr>
+    <tr><td class="paramname">p</td><td>Pointer to the existing memory block, or NULL to allocate a new one. </td></tr>
     <tr><td class="paramname">size</td><td>New size for the memory block. </td></tr>
   </table>
   </dd>

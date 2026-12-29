@@ -1,7 +1,10 @@
 var arena_8h =
 [
+    [ "ArenaMaxAlign", "unionArenaMaxAlign.html", "unionArenaMaxAlign" ],
+    [ "ArenaAlignProbe", "structArenaAlignProbe.html", "structArenaAlignProbe" ],
     [ "arena_block_s", "structarena__block__s.html", "structarena__block__s" ],
     [ "Arena", "structArena.html", "structArena" ],
+    [ "ARENA_ALIGNMENT", "arena_8h.html#af616793ad7ebf0c3490fd35559880493", null ],
     [ "ARENA_COPY", "arena_8h.html#aaad6996695161555281d4aa2fd9f0089", null ],
     [ "ARENA_FAILURE", "arena_8h.html#a78d9c75a31ffd984a1165184a0387d8a", null ],
     [ "ARENA_PTR", "arena_8h.html#a1401eed728b8651239ca7ae7532cac4e", null ],

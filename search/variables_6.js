@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['tag_0',['tag',['../structarena__block__s.html#aab34f2fc02b4a86bea93c68e1ec09d75',1,'arena_block_s']]]
+  ['managed_0',['managed',['../structArena.html#a785341e1d98c9c1ceafd8cdffec5e0b3',1,'Arena']]],
+  ['maxblocks_1',['maxBlocks',['../structArena.html#af53000b4de740c75311f31c1fd96b786',1,'Arena']]],
+  ['mem_2',['mem',['../structArena.html#a5f00e9b1b039412bb144bae39e66b97a',1,'Arena']]]
 ];
