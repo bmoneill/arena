@@ -567,3 +567,108 @@ void test_arena_managed_random_operations(void) {
         assert_block_list_valid();
     }
 }
+
+/** @brief A managed arena needs at least one block, and the block array size must not overflow. */
+void test_arena_init_managed_invalid_block_count(void) {
+    TEST_ASSERT_NULL(arena_init(64, 0, 1));
+    TEST_ASSERT_NULL(arena_init(64, SIZE_MAX / sizeof(ArenaBlock) + 2, 1));
+    TEST_ASSERT_NULL(arena_init(64, SIZE_MAX, 1));
+}
+
+/** @brief An element count and size whose product overflows must not return short memory. */
+void test_arena_calloc_overflow(void) {
+    INIT_UNMANAGED(64);
+    TEST_ASSERT_NULL(arena_calloc(arena, SIZE_MAX / 2 + 2, 2));
+    TEST_ASSERT_NULL(arena_calloc(arena, 2, SIZE_MAX / 2 + 2));
+    TEST_ASSERT_EQUAL_PTR(arena->mem, arena->ptr);
+    arena_destroy(arena);
+
+    INIT_MANAGED(64, 4);
+    TEST_ASSERT_NULL(arena_calloc(arena, SIZE_MAX / 2 + 2, 2));
+    assert_block_list_valid();
+}
+
+/** @brief Huge requests must fail without moving the arena's pointer or changing its blocks. */
+void test_arena_malloc_overflow(void) {
+    INIT_UNMANAGED(64);
+    TEST_ASSERT_NOT_NULL(arena_malloc(arena, 16));
+    void* used = arena->ptr;
+    TEST_ASSERT_NULL(arena_malloc(arena, SIZE_MAX - 8));
+    TEST_ASSERT_NULL(arena_malloc(arena, SIZE_MAX));
+    TEST_ASSERT_EQUAL_PTR(used, arena->ptr);
+    arena_destroy(arena);
+
+    INIT_MANAGED(64, 4);
+    TEST_ASSERT_NULL(arena_malloc(arena, SIZE_MAX - 8));
+    TEST_ASSERT_NULL(arena_malloc(arena, SIZE_MAX));
+    assert_block_list_valid();
+}
+
+static void assert_aligned(void* p) {
+    TEST_ASSERT_NOT_NULL(p);
+    TEST_ASSERT_EQUAL(0, (uintptr_t) p % ARENA_ALIGNMENT);
+}
+
+/** @brief Every pointer is aligned for any type, whatever the earlier request sizes were. */
+void test_arena_returns_aligned_pointers(void) {
+    for (int managed = 0; managed <= 1; managed++) {
+        arena = arena_init(1024, 16, managed);
+        assert_aligned(arena_malloc(arena, 3));
+        double* d = arena_malloc(arena, sizeof(double));
+        assert_aligned(d);
+        *d = 1.5;
+        assert_aligned(arena_calloc(arena, 5, 1));
+        void* p = arena_malloc(arena, 1);
+        assert_aligned(p);
+        assert_aligned(arena_realloc(arena, p, 33));
+        assert_aligned(arena_malloc(arena, 7));
+        arena_destroy(arena);
+        arena = NULL;
+    }
+}
+
+/** @brief Padding must not make a request fail that fits in the remaining memory. */
+void test_arena_malloc_fills_arena_of_unaligned_size(void) {
+    size_t size = 2 * ARENA_ALIGNMENT + 3;
+    for (int managed = 0; managed <= 1; managed++) {
+        arena = arena_init(size, 4, managed);
+        assert_aligned(arena_malloc(arena, 1));
+        assert_aligned(arena_malloc(arena, size - ARENA_ALIGNMENT));
+        TEST_ASSERT_NULL(arena_malloc(arena, 1));
+        if (managed) {
+            assert_block_list_valid();
+        }
+        arena_destroy(arena);
+        arena = NULL;
+    }
+}
+
+/** @brief Shrinking to an unaligned size must leave the following blocks aligned. */
+void test_arena_realloc_managed_shrink_stays_aligned(void) {
+    INIT_MANAGED(1024, 8);
+    void* a = arena_malloc(arena, 64);
+    TEST_ASSERT_EQUAL_PTR(a, arena_realloc(arena, a, 3));
+    assert_aligned(arena_malloc(arena, 8));
+    assert_block_list_valid();
+
+    // Followed by a used block
+    void* b = arena_malloc(arena, 64);
+    TEST_ASSERT_NOT_NULL(arena_malloc(arena, 8));
+    TEST_ASSERT_EQUAL_PTR(b, arena_realloc(arena, b, 1));
+    assert_aligned(arena_malloc(arena, 8));
+    assert_block_list_valid();
+}
+
+/** @brief Like realloc, reallocating NULL allocates a new block. */
+void test_arena_realloc_null(void) {
+    for (int managed = 0; managed <= 1; managed++) {
+        arena   = arena_init(256, 8, managed);
+        char* p = arena_realloc(arena, NULL, 32);
+        TEST_ASSERT_EQUAL_PTR(arena->mem, p);
+        memset(p, 0xAA, 32);
+        TEST_ASSERT_NOT_EQUAL(p, arena_malloc(arena, 32));
+        TEST_ASSERT_NULL(arena_realloc(arena, NULL, 512));
+        arena_destroy(arena);
+        arena = NULL;
+    }
+}

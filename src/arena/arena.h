@@ -37,6 +37,30 @@ typedef enum {
 #define ARENA_FAILURE -1
 
 /**
+ * @brief Union of the types with the strictest alignment requirements. C99 has no max_align_t.
+ */
+typedef union {
+    long long   l;
+    double      d;
+    long double ld;
+    void*       p;
+    void (*f)(void);
+} ArenaMaxAlign;
+
+/**
+ * @brief Helper for computing ARENA_ALIGNMENT.
+ */
+typedef struct {
+    char          c;
+    ArenaMaxAlign u;
+} ArenaAlignProbe;
+
+/**
+ * @brief Alignment of every pointer returned by an arena.
+ */
+#define ARENA_ALIGNMENT offsetof(ArenaAlignProbe, u)
+
+/**
  * @brief Get pointer from ArenaBlock
  */
 #define ARENA_PTR(arena, block) ((void*) ((char*) arena->mem + block->idx))
