@@ -57,12 +57,48 @@ jobs:
 
       - name: Update coverage badge
         if: github.ref == 'refs/heads/main'
-        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
-        with:
-          host: oneill.sh
-          username: www
-          key: ${{ secrets.wwwssh }}
-          passphrase: ${{ secrets.wwwpass }}
-          port: 22
-          script: |
-            sudo update-coverage arena ${{ steps.coverage.outputs.percentage }}
+        timeout-minutes: 10
+        env:
+          SSH_KEY: ${{ secrets.wwwssh }}
+          SSH_PASSPHRASE: ${{ secrets.wwwpass }}
+          SSH_KNOWN_HOSTS: ${{ secrets.wwwknownhosts }}
+          PERCENTAGE: ${{ steps.coverage.outputs.percentage }}
+        run: |
+          if [ -z "$SSH_KNOWN_HOSTS" ]; then
+            echo "::error::The wwwknownhosts secret is empty. Set it to the server's known_hosts entry."
+            exit 1
+          fi
+          if ! [[ "$PERCENTAGE" =~ ^[0-9]+$ ]]; then
+            echo "::error::The coverage percentage is not a number."
+            exit 1
+          fi
+
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$tmp/known_hosts"
+
+          # ssh-add asks again after a wrong passphrase, so only answer once
+          cat > "$tmp/askpass" <<'EOF'
+          #!/bin/sh
+          [ -e "$0.used" ] && exit 1
+          : > "$0.used"
+          printf '%s\n' "$SSH_PASSPHRASE"
+          EOF
+          chmod 700 "$tmp/askpass"
+
+          eval "$(ssh-agent -s -a "$tmp/agent.sock")" > /dev/null
+          trap 'rm -rf "$tmp"; ssh-agent -k > /dev/null' EXIT
+          if ! printf '%s\n' "$SSH_KEY" | tr -d '\r' |
+              SSH_ASKPASS="$tmp/askpass" SSH_ASKPASS_REQUIRE=force ssh-add -q -; then
+            echo "::error::Could not load the SSH key. Check the wwwssh and wwwpass secrets."
+            exit 1
+          fi
+
+          ssh -F /dev/null -T -p 22 \
+            -o BatchMode=yes \
+            -o ConnectTimeout=30 \
+            -o IdentityFile=none \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$tmp/known_hosts" \
+            -o GlobalKnownHostsFile=/dev/null \
+            www@oneill.sh "sudo update-coverage arena $PERCENTAGE"
