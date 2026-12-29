@@ -5,9 +5,26 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 #define INIT_MANAGED(s, b) arena = arena_init(s, b, 1)
 #define INIT_UNMANAGED(s)  arena = arena_init(s, 0, 0)
+
+/* Scratch file for tests that write to a stream */
+#define OUTPUT_FILE "test_arena_output.tmp"
+
+/* The POSIX names may be hidden on Windows in strict C99 mode */
+#ifdef _WIN32
+#define FD_CLOSE(fd)     _close(fd)
+#define FD_DUP(fd)       _dup(fd)
+#define FD_DUP2(src, fd) _dup2(src, fd)
+#define FD_OF(stream)    _fileno(stream)
+#else
+#define FD_CLOSE(fd)     close(fd)
+#define FD_DUP(fd)       dup(fd)
+#define FD_DUP2(src, fd) dup2(src, fd)
+#define FD_OF(stream)    fileno(stream)
+#endif
 
 Arena* arena;
 
@@ -672,3 +689,247 @@ void test_arena_realloc_null(void) {
         arena = NULL;
     }
 }
+
+/** @brief Empty allocations must fail instead of sharing an address with the next one. */
+void test_arena_zero_size(void) {
+    for (int managed = 0; managed <= 1; managed++) {
+        arena = arena_init(256, 8, managed);
+        TEST_ASSERT_NULL(arena_malloc(arena, 0));
+        TEST_ASSERT_NULL(arena_alloc(arena, 0));
+        TEST_ASSERT_NULL(arena_calloc(arena, 0, 16));
+        TEST_ASSERT_NULL(arena_calloc(arena, 16, 0));
+        TEST_ASSERT_NULL(arena_realloc(arena, NULL, 0));
+
+        char* p = arena_malloc(arena, 16);
+        TEST_ASSERT_EQUAL_PTR(arena->mem, p);
+        memset(p, 0xAA, 16);
+
+        // A size of 0 leaves the block alone
+        TEST_ASSERT_NULL(arena_realloc(arena, p, 0));
+        TEST_ASSERT_EACH_EQUAL_HEX8(0xAA, p, 16);
+        if (managed) {
+            TEST_ASSERT_EQUAL(16, arena_get_block(arena, p)->size);
+            TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_free(arena, p));
+            assert_block_list_valid();
+            TEST_ASSERT_EQUAL(256, arena->head->size);
+        }
+        arena_destroy(arena);
+        arena = NULL;
+    }
+}
+
+/** @brief A freed pointer cannot be freed, tagged or reallocated again. */
+void test_arena_rejects_freed_pointer(void) {
+    INIT_MANAGED(1024, 8);
+    void* a = arena_malloc(arena, 64);
+    TEST_ASSERT_NOT_NULL(arena_malloc(arena, 64));
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_free(arena, a));
+
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_free(arena, a));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_set_tag(arena, a, 5));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_get_tag(arena, a));
+    TEST_ASSERT_NULL(arena_realloc(arena, a, 16));
+    TEST_ASSERT_NULL(arena_realloc(arena, a, 64));
+    TEST_ASSERT_NULL(arena_realloc(arena, a, 128));
+
+    ArenaBlock* block = arena_get_block(arena, a);
+    TEST_ASSERT_NOT_NULL(block);
+    TEST_ASSERT_EQUAL(ARENA_STATUS_FREE, block->status);
+    TEST_ASSERT_EQUAL(64, block->size);
+    TEST_ASSERT_EQUAL(ARENA_TAG_NONE, block->tag);
+    assert_block_list_valid();
+}
+
+/** @brief A block grows into the free block after it, without moving. */
+void test_arena_realloc_managed_grow_in_place(void) {
+    INIT_MANAGED(1024, 10);
+    char* p = arena_malloc(arena, 600);
+    memset(p, 0xAA, 600);
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_set_tag(arena, p, 3));
+
+    TEST_ASSERT_EQUAL_PTR(p, arena_realloc(arena, p, 800));
+    TEST_ASSERT_EACH_EQUAL_HEX8(0xAA, p, 600);
+    TEST_ASSERT_EQUAL(800, arena_get_block(arena, p)->size);
+    TEST_ASSERT_EQUAL(3, arena_get_tag(arena, p));
+    assert_block_list_valid();
+
+    // Take all of the free block
+    TEST_ASSERT_EQUAL_PTR(p, arena_realloc(arena, p, 1024));
+    TEST_ASSERT_NULL(arena_get_block(arena, p)->next);
+    assert_block_list_valid();
+}
+
+/** @brief Growing in place needs no spare block entry. */
+void test_arena_realloc_managed_grow_out_of_blocks(void) {
+    INIT_MANAGED(1024, 2);
+    void* p = arena_malloc(arena, 64);
+
+    TEST_ASSERT_EQUAL_PTR(p, arena_realloc(arena, p, 128));
+    TEST_ASSERT_EQUAL(128, arena_get_block(arena, p)->size);
+    assert_block_list_valid();
+}
+
+/** @brief Growing in place keeps the following blocks aligned. */
+void test_arena_realloc_managed_grow_stays_aligned(void) {
+    INIT_MANAGED(1024, 8);
+    void* p = arena_malloc(arena, 1);
+
+    TEST_ASSERT_EQUAL_PTR(p, arena_realloc(arena, p, 2 * ARENA_ALIGNMENT + 1));
+    TEST_ASSERT_EQUAL(3 * ARENA_ALIGNMENT, arena_get_block(arena, p)->size);
+    assert_aligned(arena_malloc(arena, 8));
+    assert_block_list_valid();
+    arena_destroy(arena);
+
+    // No room for padding at the end of the arena
+    size_t size = 2 * ARENA_ALIGNMENT + 3;
+    INIT_MANAGED(size, 4);
+    p = arena_malloc(arena, 1);
+    TEST_ASSERT_EQUAL_PTR(p, arena_realloc(arena, p, size - 1));
+    TEST_ASSERT_EQUAL(size, arena_get_block(arena, p)->size);
+    assert_block_list_valid();
+}
+
+/** @brief A free block that is too small to grow into is left for later requests. */
+void test_arena_realloc_managed_grow_past_small_hole(void) {
+    INIT_MANAGED(1024, 8);
+    char* a    = arena_malloc(arena, 64);
+    void* hole = arena_malloc(arena, 64);
+    TEST_ASSERT_NOT_NULL(arena_malloc(arena, 64));
+    memset(a, 0xAA, 64);
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_free(arena, hole));
+
+    char* grown = arena_realloc(arena, a, 256);
+    TEST_ASSERT_NOT_NULL(grown);
+    TEST_ASSERT_TRUE(grown != a);
+    TEST_ASSERT_EACH_EQUAL_HEX8(0xAA, grown, 64);
+    assert_block_list_valid();
+}
+
+/** @brief Copying between blocks never writes past the destination. */
+void test_arena_block_copy_bounded(void) {
+    INIT_MANAGED(1024, 8);
+    ArenaBlock* large = arena_alloc(arena, 64);
+    ArenaBlock* small = arena_alloc(arena, 16);
+    ArenaBlock* guard = arena_alloc(arena, 16);
+    memset(arena_block_ptr(arena, large), 0xAA, 64);
+    memset(arena_block_ptr(arena, small), 0xBB, 16);
+    memset(arena_block_ptr(arena, guard), 0xCC, 16);
+
+    TEST_ASSERT_EQUAL_PTR(arena_block_ptr(arena, small), arena_block_copy(arena, small, large));
+    TEST_ASSERT_EACH_EQUAL_HEX8(0xAA, arena_block_ptr(arena, small), 16);
+    TEST_ASSERT_EACH_EQUAL_HEX8(0xCC, arena_block_ptr(arena, guard), 16);
+
+    // A smaller source only fills the start of the destination
+    arena_block_copy(arena, large, guard);
+    TEST_ASSERT_EACH_EQUAL_HEX8(0xCC, arena_block_ptr(arena, large), 16);
+    TEST_ASSERT_EACH_EQUAL_HEX8(0xAA, (char*) arena_block_ptr(arena, large) + 16, 48);
+}
+
+/** @brief A NULL arena or argument is rejected, not dereferenced. */
+void test_arena_null_arguments(void) {
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_clear(NULL));
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_destroy(NULL));
+    TEST_ASSERT_NULL(arena_alloc(NULL, 16));
+    TEST_ASSERT_NULL(arena_malloc(NULL, 16));
+    TEST_ASSERT_NULL(arena_calloc(NULL, 4, 4));
+    TEST_ASSERT_NULL(arena_realloc(NULL, NULL, 16));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_free(NULL, NULL));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_get_tag(NULL, NULL));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_set_tag(NULL, NULL, 1));
+    TEST_ASSERT_NULL(arena_get_block(NULL, NULL));
+    TEST_ASSERT_NULL(arena_get_block_by_tag(NULL, 1, 0));
+    TEST_ASSERT_NULL(arena_get_ptr_by_tag(NULL, 1, 0));
+    TEST_ASSERT_NULL(arena_free_block(NULL, NULL));
+    TEST_ASSERT_NULL(arena_block_ptr(NULL, NULL));
+    TEST_ASSERT_NULL(arena_block_copy(NULL, NULL, NULL));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_dump(NULL, stdout));
+    arena_collect_tag(NULL, 1);
+    arena_print(NULL);
+
+    INIT_MANAGED(64, 4);
+    TEST_ASSERT_NULL(arena_get_block(arena, NULL));
+    TEST_ASSERT_NULL(arena_free_block(arena, NULL));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_free(arena, NULL));
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_dump(arena, NULL));
+    assert_block_list_valid();
+}
+
+/** @brief Dumping writes the whole memory of the arena. */
+void test_arena_dump(void) {
+    char out[65];
+    INIT_UNMANAGED(64);
+    memset(arena->mem, 0x5A, 64);
+
+    FILE* f = fopen(OUTPUT_FILE, "w+b");
+    TEST_ASSERT_NOT_NULL(f);
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_dump(arena, f));
+    rewind(f);
+    TEST_ASSERT_EQUAL(64, fread(out, 1, sizeof(out), f));
+    TEST_ASSERT_EACH_EQUAL_HEX8(0x5A, out, 64);
+    fclose(f);
+
+    // A stream that cannot be written to
+    f = fopen(OUTPUT_FILE, "rb");
+    TEST_ASSERT_NOT_NULL(f);
+    TEST_ASSERT_EQUAL(ARENA_FAILURE, arena_dump(arena, f));
+    fclose(f);
+    remove(OUTPUT_FILE);
+}
+
+/** @brief Runs arena_print() and stores what it wrote to stdout in the given buffer. */
+static void capture_print(char* out, size_t size) {
+    FILE* f = fopen(OUTPUT_FILE, "w+b");
+    TEST_ASSERT_NOT_NULL(f);
+
+    fflush(stdout);
+    int saved = FD_DUP(FD_OF(stdout));
+    FD_DUP2(FD_OF(f), FD_OF(stdout));
+    arena_print(arena);
+    fflush(stdout);
+    FD_DUP2(saved, FD_OF(stdout));
+    FD_CLOSE(saved);
+
+    rewind(f);
+    out[fread(out, 1, size - 1, f)] = '\0';
+    fclose(f);
+    remove(OUTPUT_FILE);
+}
+
+void test_arena_print_managed(void) {
+    char out[512];
+    INIT_MANAGED(1024, 8);
+    TEST_ASSERT_EQUAL(ARENA_SUCCESS, arena_set_tag(arena, arena_malloc(arena, 32), 7));
+
+    capture_print(out, sizeof(out));
+    TEST_ASSERT_NOT_NULL(strstr(out, "Arena Blocks:"));
+    TEST_ASSERT_NOT_NULL(strstr(out, "0\t32\tUSED\t7"));
+    TEST_ASSERT_NOT_NULL(strstr(out, "32\t992\tFREE\t-1"));
+}
+
+void test_arena_print_unmanaged(void) {
+    char out[512];
+    INIT_UNMANAGED(1024);
+
+    capture_print(out, sizeof(out));
+    TEST_ASSERT_NOT_NULL(strstr(out, "Error: Arena is not managed."));
+}
+
+void test_arena_get_ptr_by_tag(void) {
+    INIT_MANAGED(1024, 10);
+    void* a = arena_malloc(arena, 16);
+    void* b = arena_malloc(arena, 16);
+    arena_set_tag(arena, a, 8);
+    arena_set_tag(arena, b, 8);
+
+    TEST_ASSERT_EQUAL_PTR(a, arena_get_ptr_by_tag(arena, 8, 0));
+    TEST_ASSERT_EQUAL_PTR(b, arena_get_ptr_by_tag(arena, 8, 1));
+    TEST_ASSERT_NULL(arena_get_ptr_by_tag(arena, 8, 2));
+    TEST_ASSERT_NULL(arena_get_ptr_by_tag(arena, 9, 0));
+}
+
+void test_arena_get_ptr_by_tag_unmanaged(void) {
+    INIT_UNMANAGED(1024);
+    TEST_ASSERT_NULL(arena_get_ptr_by_tag(arena, 8, 0));
+}
+
+void test_arena_version(void) { TEST_ASSERT_EQUAL_STRING(ARENA_VERSION, arena_version()); }
