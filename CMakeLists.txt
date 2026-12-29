@@ -29,13 +29,20 @@ endfunction()
 
 function(Build_Tests)
   if(NOT WIN32)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pg -fprofile-arcs -ftest-coverage -fsanitize=address,undefined -fno-omit-frame-pointer")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pg")
     set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
     include(CodeCoverage)
   endif()
   add_subdirectory(external)
   add_subdirectory(test)
 endfunction()
+
+# Set before adding the library, so that it is instrumented too
+if(TEST)
+  if(NOT WIN32)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer")
+  endif()
+endif()
 
 Build_Library()
 if(TEST)
