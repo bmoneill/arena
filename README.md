@@ -35,10 +35,10 @@
 ## Overview
 
 This is an Arena memory manager with basic bookkeeping and support for basic
-memory management functions (malloc, calloc, realloc, memcpy, and free). Arena
-memory managers are useful for short-lived data, such as game state information,
-ASTs, and other use-cases where the needed size is predictable and speed is
-important. Arenas can also be easily dumped for debugging.
+memory management functions (malloc, calloc, realloc, and free). Arena memory
+managers are useful for short-lived data, such as game state information, ASTs,
+and other use-cases where the needed size is predictable and speed is important.
+Arenas can also be easily dumped for debugging.
 
 ## Features
 
