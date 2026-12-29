@@ -25,6 +25,7 @@
 - [Features](#features)
 - [Building](#building)
 - [Testing](#testing)
+- [Benchmarks](#benchmarks)
 - [Library Documentation](#documentation)
 - [Further Reading](#further-reading)
 - [Bugs](#bugs)
@@ -78,6 +79,31 @@ cmake --build build
 cd build
 ctest --verbose
 ```
+
+## Benchmarks
+
+`bench/bench.c` compares arena with the C library's `malloc` and `free`. It
+requires a POSIX system for `clock_gettime`.
+
+```shell
+cmake -S . -B build -DBENCH=ON -DTEST=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/bench/arena_bench
+```
+
+Keep tests disabled, since `-DTEST=ON` adds sanitizers and coverage
+instrumentation.
+
+It reports the median time in nanoseconds for two workloads:
+
+- Bulk: allocate `n` blocks, then release them all (`arena_clear` for arenas).
+- Churn: keep `n` blocks live, and repeatedly free a random one and allocate a
+  replacement. Unmanaged arenas cannot free single blocks, so they are not
+  included.
+
+Arenas are created before timing starts. Unmanaged arenas are much faster than
+`malloc`. Managed arenas search their blocks linearly, so they are slower than
+`malloc`, and the gap grows with the number of blocks.
 
 ## Documentation
 
