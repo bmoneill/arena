@@ -15,6 +15,8 @@ var arena_8h =
       [ "ARENA_STATUS_UNDEFINED", "arena_8h.html#a85f5906e344461c7e4132401734d37dfa8ec83a7c107776ceff96bedda1b4722c", null ]
     ] ],
     [ "arena_alloc", "arena_8h.html#a15b40eab9e14e6c40209f811a2c6316a", null ],
+    [ "arena_block_copy", "arena_8h.html#a95b2d1f877fba47a74b66fe9b7db505d", null ],
+    [ "arena_block_ptr", "arena_8h.html#a706d19541ab50ac3d37de10048e97c24", null ],
     [ "arena_calloc", "arena_8h.html#a69283f6e9200f4e1d00dfbf54e777547", null ],
     [ "arena_clear", "arena_8h.html#a19e2dea28e1ee9b13cb681e13e2d0df5", null ],
     [ "arena_collect_tag", "arena_8h.html#a596f20c8a28260a2c93c8ef56d0a1d57", null ],

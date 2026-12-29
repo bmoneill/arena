@@ -111,8 +111,8 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:a3841db0165c9b74da1d60761394ff26a" id="r_a3841db0165c9b74da1d60761394ff26a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3841db0165c9b74da1d60761394ff26a">ARENA_TAG_NONE</a>&#160;&#160;&#160;(-1)</td></tr>
-<tr class="memdesc:a3841db0165c9b74da1d60761394ff26a"><td class="mdescLeft">&#160;</td><td class="mdescRight">No tag placeholder.  <br /></td></tr>
+<tr class="memitem:a3841db0165c9b74da1d60761394ff26a" id="r_a3841db0165c9b74da1d60761394ff26a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3841db0165c9b74da1d60761394ff26a">ARENA_TAG_NONE</a>&#160;&#160;&#160;(-2)</td></tr>
+<tr class="memdesc:a3841db0165c9b74da1d60761394ff26a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tag of a block that has none. It differs from ARENA_FAILURE, so that <a class="el" href="#a5b7020ddc162cfe49501ad5d0d1c1857" title="Retrieves the tag associated with a memory block.">arena_get_tag()</a> can tell an untagged block from a missing one.  <br /></td></tr>
 <tr class="memitem:ae0ed91b25c305280f9b71295fe1a3360" id="r_ae0ed91b25c305280f9b71295fe1a3360"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0ed91b25c305280f9b71295fe1a3360">ARENA_SUCCESS</a>&#160;&#160;&#160;0</td></tr>
 <tr class="memdesc:ae0ed91b25c305280f9b71295fe1a3360"><td class="mdescLeft">&#160;</td><td class="mdescRight">Success status.  <br /></td></tr>
 <tr class="memitem:a78d9c75a31ffd984a1165184a0387d8a" id="r_a78d9c75a31ffd984a1165184a0387d8a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78d9c75a31ffd984a1165184a0387d8a">ARENA_FAILURE</a>&#160;&#160;&#160;(-1)</td></tr>
@@ -134,6 +134,10 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a706d19541ab50ac3d37de10048e97c24" id="r_a706d19541ab50ac3d37de10048e97c24"><td class="memItemLeft" align="right" valign="top">static void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a706d19541ab50ac3d37de10048e97c24">arena_block_ptr</a> (const <a class="el" href="structArena.html">Arena</a> *arena, const <a class="el" href="structArenaBlock.html">ArenaBlock</a> *block)</td></tr>
+<tr class="memdesc:a706d19541ab50ac3d37de10048e97c24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get pointer from <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>.  <br /></td></tr>
+<tr class="memitem:a95b2d1f877fba47a74b66fe9b7db505d" id="r_a95b2d1f877fba47a74b66fe9b7db505d"><td class="memItemLeft" align="right" valign="top">static void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95b2d1f877fba47a74b66fe9b7db505d">arena_block_copy</a> (const <a class="el" href="structArena.html">Arena</a> *arena, const <a class="el" href="structArenaBlock.html">ArenaBlock</a> *dst, const <a class="el" href="structArenaBlock.html">ArenaBlock</a> *src)</td></tr>
+<tr class="memdesc:a95b2d1f877fba47a74b66fe9b7db505d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy data from src to dst.  <br /></td></tr>
 <tr class="memitem:ada97550fb35e75aa9886a427a9f6b068" id="r_ada97550fb35e75aa9886a427a9f6b068"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structArena.html">Arena</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada97550fb35e75aa9886a427a9f6b068">arena_init</a> (size_t size, size_t maxBlocks, int managed)</td></tr>
 <tr class="memdesc:ada97550fb35e75aa9886a427a9f6b068"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes an <a class="el" href="structArena.html" title="Arena structure.">Arena</a> with a given size.  <br /></td></tr>
 <tr class="memitem:a19e2dea28e1ee9b13cb681e13e2d0df5" id="r_a19e2dea28e1ee9b13cb681e13e2d0df5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19e2dea28e1ee9b13cb681e13e2d0df5">arena_clear</a> (<a class="el" href="structArena.html">Arena</a> *arena)</td></tr>
@@ -227,12 +231,12 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define ARENA_TAG_NONE&#160;&#160;&#160;(-1)</td>
+          <td class="memname">#define ARENA_TAG_NONE&#160;&#160;&#160;(-2)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>No tag placeholder. </p>
+<p>Tag of a block that has none. It differs from ARENA_FAILURE, so that <a class="el" href="#a5b7020ddc162cfe49501ad5d0d1c1857" title="Retrieves the tag associated with a memory block.">arena_get_tag()</a> can tell an untagged block from a missing one. </p>
 
 </div>
 </div>
@@ -303,6 +307,91 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Pointer to the allocated <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>, or NULL if size is 0 or allocation fails. </dd></dl>
+
+</div>
+</div>
+<a id="a95b2d1f877fba47a74b66fe9b7db505d" name="a95b2d1f877fba47a74b66fe9b7db505d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95b2d1f877fba47a74b66fe9b7db505d">&#9670;&#160;</a></span>arena_block_copy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void * arena_block_copy </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structArena.html">Arena</a> *</td>          <td class="paramname"><span class="paramname"><em>arena</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structArenaBlock.html">ArenaBlock</a> *</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structArenaBlock.html">ArenaBlock</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Copy data from src to dst. </p>
+<p>No more than the smaller of the two block sizes is copied.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
+    <tr><td class="paramname">dst</td><td>Pointer to the <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> to copy to. </td></tr>
+    <tr><td class="paramname">src</td><td>Pointer to the <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> to copy from. It must not be dst. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the memory of dst, or NULL if an argument is NULL. </dd></dl>
+
+</div>
+</div>
+<a id="a706d19541ab50ac3d37de10048e97c24" name="a706d19541ab50ac3d37de10048e97c24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a706d19541ab50ac3d37de10048e97c24">&#9670;&#160;</a></span>arena_block_ptr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void * arena_block_ptr </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structArena.html">Arena</a> *</td>          <td class="paramname"><span class="paramname"><em>arena</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structArenaBlock.html">ArenaBlock</a> *</td>          <td class="paramname"><span class="paramname"><em>block</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get pointer from <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
+    <tr><td class="paramname">block</td><td>Pointer to an <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> of the arena. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the block's memory, or NULL if an argument is NULL. </dd></dl>
 
 </div>
 </div>
@@ -397,7 +486,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
-    <tr><td class="paramname">tag</td><td>The tag value to collect. </td></tr>
+    <tr><td class="paramname">tag</td><td>The tag value to collect. Nothing is freed for ARENA_TAG_NONE. </td></tr>
   </table>
   </dd>
 </dl>
@@ -522,7 +611,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> after the freed space, or NULL if there is none or an argument is NULL. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> after the freed space, or NULL if there is none, an argument is NULL or block no longer describes a block because it has been merged into another one. </dd></dl>
 
 </div>
 </div>
@@ -583,12 +672,13 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Retrieves the n-th block with the specified tag. </p>
+<p>Only blocks in use are counted, in memory order, so block 0 has the lowest address. ARENA_TAG_NONE finds untagged blocks.</p>
 <p>This function can only be used if the arena is in managed mode.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
     <tr><td class="paramname">tag</td><td>The tag value to search for. </td></tr>
-    <tr><td class="paramname">n</td><td>The index of the block to retrieve. </td></tr>
+    <tr><td class="paramname">n</td><td>The index of the block to retrieve, counting from 0. </td></tr>
   </table>
   </dd>
 </dl>
@@ -621,12 +711,13 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Retrieves the pointer to the n-th block with the specified tag. </p>
+<p>Blocks are counted as in <a class="el" href="#a2f6dae8744cfd2f08ecec551bef56153" title="Retrieves the n-th block with the specified tag.">arena_get_block_by_tag()</a>.</p>
 <p>This function can only be used if the arena is in managed mode.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
     <tr><td class="paramname">tag</td><td>The tag value to search for. </td></tr>
-    <tr><td class="paramname">n</td><td>The index of the block to retrieve. </td></tr>
+    <tr><td class="paramname">n</td><td>The index of the block to retrieve, counting from 0. </td></tr>
   </table>
   </dd>
 </dl>
@@ -662,7 +753,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The tag of the block, or ARENA_FAILURE if no block in use is found. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The tag of the block, ARENA_TAG_NONE if it has none, or ARENA_FAILURE if no block in use is found. </dd></dl>
 
 </div>
 </div>
@@ -786,7 +877,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Reallocates a block of memory to a new size within the arena. </p>
-<p>If the arena is managed, shrinking happens in place. The block keeps its old size if there is no spare block to track the released memory. Growing also happens in place if the next block is free and large enough. If reallocation fails, the existing block is unchanged.</p>
+<p>If the arena is managed, shrinking happens in place. The block keeps its old size if there is no spare block to track the released memory. Growing also happens in place if the next block is free and large enough. The block keeps its tag, also when it moves. If reallocation fails, the existing block is unchanged.</p>
 <p>Unlike some implementations of realloc(), a size of 0 does not free the block. It returns NULL and leaves the block unchanged; use <a class="el" href="#a9a5e02bc473033a7d5b041909dee4ccf" title="Frees a block of memory within the arena.">arena_free()</a> to release it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -830,11 +921,11 @@ Functions</h2></td></tr>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
     <tr><td class="paramname">p</td><td>Pointer to the memory block. </td></tr>
-    <tr><td class="paramname">tag</td><td>The tag value to set. </td></tr>
+    <tr><td class="paramname">tag</td><td>The tag value to set, or ARENA_TAG_NONE to remove the tag. ARENA_FAILURE is reserved. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, ARENA_FAILURE if no block in use is found. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, ARENA_FAILURE if no block in use is found or tag is ARENA_FAILURE. </dd></dl>
 
 </div>
 </div>

@@ -110,7 +110,7 @@ Table of Contents</h2>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="overview"></a>
 Overview</h2>
-<p>This is an Arena memory manager with basic bookkeeping and support for basic memory management functions (malloc, calloc, realloc, memcpy, and free). Arena memory managers are useful for short-lived data, such as game state information, ASTs, and other use-cases where the needed size is predictable and speed is important. Arenas can also be easily dumped for debugging.</p>
+<p>This is an Arena memory manager with basic bookkeeping and support for basic memory management functions (malloc, calloc, realloc, and free). Arena memory managers are useful for short-lived data, such as game state information, ASTs, and other use-cases where the needed size is predictable and speed is important. Arenas can also be easily dumped for debugging.</p>
 <h2 class="doxsection"><a class="anchor" id="features"></a>
 Features</h2>
 <ul>
@@ -166,11 +166,11 @@ Usage</h2>
 <div class="line">    <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
 <div class="line">}</div>
 <div class="ttc" id="aarena_8c_html_a27747a58d8ad76b795460d8c6c3f08c5"><div class="ttname"><a href="arena_8c.html#a27747a58d8ad76b795460d8c6c3f08c5">arena_destroy</a></div><div class="ttdeci">int arena_destroy(Arena *arena)</div><div class="ttdoc">Destroys the given Arena, freeing all associated memory.</div><div class="ttdef"><b>Definition</b> arena.c:64</div></div>
-<div class="ttc" id="aarena_8c_html_a9a5e02bc473033a7d5b041909dee4ccf"><div class="ttname"><a href="arena_8c.html#a9a5e02bc473033a7d5b041909dee4ccf">arena_free</a></div><div class="ttdeci">int arena_free(Arena *arena, void *p)</div><div class="ttdoc">Frees a block of memory within the arena.</div><div class="ttdef"><b>Definition</b> arena.c:287</div></div>
+<div class="ttc" id="aarena_8c_html_a9a5e02bc473033a7d5b041909dee4ccf"><div class="ttname"><a href="arena_8c.html#a9a5e02bc473033a7d5b041909dee4ccf">arena_free</a></div><div class="ttdeci">int arena_free(Arena *arena, void *p)</div><div class="ttdoc">Frees a block of memory within the arena.</div><div class="ttdef"><b>Definition</b> arena.c:288</div></div>
 <div class="ttc" id="aarena_8c_html_ada97550fb35e75aa9886a427a9f6b068"><div class="ttname"><a href="arena_8c.html#ada97550fb35e75aa9886a427a9f6b068">arena_init</a></div><div class="ttdeci">Arena * arena_init(size_t size, size_t maxBlocks, int managed)</div><div class="ttdoc">Initializes an Arena with a given size.</div><div class="ttdef"><b>Definition</b> arena.c:16</div></div>
 <div class="ttc" id="aarena_8c_html_af931efc8c26646739f28f816a3639300"><div class="ttname"><a href="arena_8c.html#af931efc8c26646739f28f816a3639300">arena_malloc</a></div><div class="ttdeci">void * arena_malloc(Arena *arena, size_t size)</div><div class="ttdoc">Allocates a block of memory of the specified size within the arena.</div><div class="ttdef"><b>Definition</b> arena.c:182</div></div>
 <div class="ttc" id="aarena_8h_html"><div class="ttname"><a href="arena_8h.html">arena.h</a></div></div>
-<div class="ttc" id="astructArena_html"><div class="ttname"><a href="structArena.html">Arena</a></div><div class="ttdoc">Arena structure.</div><div class="ttdef"><b>Definition</b> arena.h:82</div></div>
+<div class="ttc" id="astructArena_html"><div class="ttname"><a href="structArena.html">Arena</a></div><div class="ttdoc">Arena structure.</div><div class="ttdef"><b>Definition</b> arena.h:83</div></div>
 </div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="including-and-linking"></a>
 Including and Linking</h3>
 <p>Include the header as <span class="tt">&lt;arena/arena.h&gt;</span>. There is a shared library, <span class="tt">arena::arena</span>, and a static library, <span class="tt">arena::arena_static</span>.</p>

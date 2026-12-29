@@ -99,6 +99,18 @@ $(function(){initNavTree('arena_8c.html','',''); });
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ac0fb991c3dad2b6806e304f86936bc6a" id="r_ac0fb991c3dad2b6806e304f86936bc6a"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structArenaBlock.html">ArenaBlock</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac0fb991c3dad2b6806e304f86936bc6a">arena_find_empty_block</a> (<a class="el" href="structArena.html">Arena</a> *arena)</td></tr>
+<tr class="memdesc:ac0fb991c3dad2b6806e304f86936bc6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds an empty (undefined) block in the arena's block array.  <br /></td></tr>
+<tr class="memitem:a2ec8fdd1bf3b860ff0619794cde09ed8" id="r_a2ec8fdd1bf3b860ff0619794cde09ed8"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ec8fdd1bf3b860ff0619794cde09ed8">arena_reset_blocks</a> (<a class="el" href="structArena.html">Arena</a> *arena)</td></tr>
+<tr class="memdesc:a2ec8fdd1bf3b860ff0619794cde09ed8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets the block array to a single free block that covers the whole arena.  <br /></td></tr>
+<tr class="memitem:a7856d048bc6024b94bac75e7bfb51d8b" id="r_a7856d048bc6024b94bac75e7bfb51d8b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7856d048bc6024b94bac75e7bfb51d8b">arena_merge_next</a> (<a class="el" href="structArenaBlock.html">ArenaBlock</a> *block)</td></tr>
+<tr class="memdesc:a7856d048bc6024b94bac75e7bfb51d8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Merges the next block into the given one and makes the next block's entry available again.  <br /></td></tr>
+<tr class="memitem:a333960b6e23cdd1deefca9f8a203754b" id="r_a333960b6e23cdd1deefca9f8a203754b"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a333960b6e23cdd1deefca9f8a203754b">arena_split_block</a> (<a class="el" href="structArena.html">Arena</a> *arena, <a class="el" href="structArenaBlock.html">ArenaBlock</a> *block, size_t size)</td></tr>
+<tr class="memdesc:a333960b6e23cdd1deefca9f8a203754b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shortens a block and links a new free block for the remaining memory after it.  <br /></td></tr>
+<tr class="memitem:afcfbc9e8dcb1eec972044857dec46b3a" id="r_afcfbc9e8dcb1eec972044857dec46b3a"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcfbc9e8dcb1eec972044857dec46b3a">arena_round_size</a> (size_t size, size_t limit)</td></tr>
+<tr class="memdesc:afcfbc9e8dcb1eec972044857dec46b3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rounds a size up to a multiple of ARENA_ALIGNMENT, without exceeding a limit.  <br /></td></tr>
+<tr class="memitem:aeaec1ec8f61e53c2c3e78ec129d18abc" id="r_aeaec1ec8f61e53c2c3e78ec129d18abc"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structArenaBlock.html">ArenaBlock</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeaec1ec8f61e53c2c3e78ec129d18abc">arena_get_used_block</a> (<a class="el" href="structArena.html">Arena</a> *arena, void *p)</td></tr>
+<tr class="memdesc:aeaec1ec8f61e53c2c3e78ec129d18abc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the block that starts at the given pointer, only if it is in use.  <br /></td></tr>
 <tr class="memitem:ada97550fb35e75aa9886a427a9f6b068" id="r_ada97550fb35e75aa9886a427a9f6b068"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structArena.html">Arena</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada97550fb35e75aa9886a427a9f6b068">arena_init</a> (size_t size, size_t maxBlocks, int managed)</td></tr>
 <tr class="memdesc:ada97550fb35e75aa9886a427a9f6b068"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes an <a class="el" href="structArena.html" title="Arena structure.">Arena</a> with a given size.  <br /></td></tr>
 <tr class="memitem:a19e2dea28e1ee9b13cb681e13e2d0df5" id="r_a19e2dea28e1ee9b13cb681e13e2d0df5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19e2dea28e1ee9b13cb681e13e2d0df5">arena_clear</a> (<a class="el" href="structArena.html">Arena</a> *arena)</td></tr>
@@ -260,7 +272,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
-    <tr><td class="paramname">tag</td><td>The tag value to collect. </td></tr>
+    <tr><td class="paramname">tag</td><td>The tag value to collect. Nothing is freed for ARENA_TAG_NONE. </td></tr>
   </table>
   </dd>
 </dl>
@@ -321,6 +333,41 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, or ARENA_FAILURE if an argument is NULL or the write fails. An error in buffered data may only be reported by a later fflush() or fclose(). </dd></dl>
+
+</div>
+</div>
+<a id="ac0fb991c3dad2b6806e304f86936bc6a" name="ac0fb991c3dad2b6806e304f86936bc6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac0fb991c3dad2b6806e304f86936bc6a">&#9670;&#160;</a></span>arena_find_empty_block()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structArenaBlock.html">ArenaBlock</a> * arena_find_empty_block </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structArena.html">Arena</a> *</td>          <td class="paramname"><span class="paramname"><em>arena</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Finds an empty (undefined) block in the arena's block array. </p>
+<p>This function is used internally to manage block allocations. It can only be used if the arena is in managed mode.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to an empty <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>, or NULL if none are available. </dd></dl>
 
 </div>
 </div>
@@ -385,7 +432,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> after the freed space, or NULL if there is none or an argument is NULL. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> after the freed space, or NULL if there is none, an argument is NULL or block no longer describes a block because it has been merged into another one. </dd></dl>
 
 </div>
 </div>
@@ -446,12 +493,13 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Retrieves the n-th block with the specified tag. </p>
+<p>Only blocks in use are counted, in memory order, so block 0 has the lowest address. ARENA_TAG_NONE finds untagged blocks.</p>
 <p>This function can only be used if the arena is in managed mode.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
     <tr><td class="paramname">tag</td><td>The tag value to search for. </td></tr>
-    <tr><td class="paramname">n</td><td>The index of the block to retrieve. </td></tr>
+    <tr><td class="paramname">n</td><td>The index of the block to retrieve, counting from 0. </td></tr>
   </table>
   </dd>
 </dl>
@@ -484,12 +532,13 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Retrieves the pointer to the n-th block with the specified tag. </p>
+<p>Blocks are counted as in <a class="el" href="arena_8h.html#a2f6dae8744cfd2f08ecec551bef56153" title="Retrieves the n-th block with the specified tag.">arena_get_block_by_tag()</a>.</p>
 <p>This function can only be used if the arena is in managed mode.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
     <tr><td class="paramname">tag</td><td>The tag value to search for. </td></tr>
-    <tr><td class="paramname">n</td><td>The index of the block to retrieve. </td></tr>
+    <tr><td class="paramname">n</td><td>The index of the block to retrieve, counting from 0. </td></tr>
   </table>
   </dd>
 </dl>
@@ -525,7 +574,46 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The tag of the block, or ARENA_FAILURE if no block in use is found. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The tag of the block, ARENA_TAG_NONE if it has none, or ARENA_FAILURE if no block in use is found. </dd></dl>
+
+</div>
+</div>
+<a id="aeaec1ec8f61e53c2c3e78ec129d18abc" name="aeaec1ec8f61e53c2c3e78ec129d18abc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeaec1ec8f61e53c2c3e78ec129d18abc">&#9670;&#160;</a></span>arena_get_used_block()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structArenaBlock.html">ArenaBlock</a> * arena_get_used_block </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structArena.html">Arena</a> *</td>          <td class="paramname"><span class="paramname"><em>arena</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>p</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Retrieves the block that starts at the given pointer, only if it is in use. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
+    <tr><td class="paramname">p</td><td>Pointer to the memory block. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the used <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a>, or NULL if there is none. </dd></dl>
 
 </div>
 </div>
@@ -598,6 +686,39 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a7856d048bc6024b94bac75e7bfb51d8b" name="a7856d048bc6024b94bac75e7bfb51d8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7856d048bc6024b94bac75e7bfb51d8b">&#9670;&#160;</a></span>arena_merge_next()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void arena_merge_next </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structArenaBlock.html">ArenaBlock</a> *</td>          <td class="paramname"><span class="paramname"><em>block</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Merges the next block into the given one and makes the next block's entry available again. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">block</td><td>Pointer to the <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> to extend. It must have a next block. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a66760de487a939e3f4bdbd2f71ff1ede" name="a66760de487a939e3f4bdbd2f71ff1ede"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a66760de487a939e3f4bdbd2f71ff1ede">&#9670;&#160;</a></span>arena_print()</h2>
 
@@ -649,7 +770,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Reallocates a block of memory to a new size within the arena. </p>
-<p>If the arena is managed, shrinking happens in place. The block keeps its old size if there is no spare block to track the released memory. Growing also happens in place if the next block is free and large enough. If reallocation fails, the existing block is unchanged.</p>
+<p>If the arena is managed, shrinking happens in place. The block keeps its old size if there is no spare block to track the released memory. Growing also happens in place if the next block is free and large enough. The block keeps its tag, also when it moves. If reallocation fails, the existing block is unchanged.</p>
 <p>Unlike some implementations of realloc(), a size of 0 does not free the block. It returns NULL and leaves the block unchanged; use <a class="el" href="arena_8h.html#a9a5e02bc473033a7d5b041909dee4ccf" title="Frees a block of memory within the arena.">arena_free()</a> to release it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -660,6 +781,79 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Pointer to the reallocated memory, or NULL if size is 0, p is not a block in use (managed mode only) or on failure. </dd></dl>
+
+</div>
+</div>
+<a id="a2ec8fdd1bf3b860ff0619794cde09ed8" name="a2ec8fdd1bf3b860ff0619794cde09ed8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ec8fdd1bf3b860ff0619794cde09ed8">&#9670;&#160;</a></span>arena_reset_blocks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void arena_reset_blocks </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structArena.html">Arena</a> *</td>          <td class="paramname"><span class="paramname"><em>arena</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Resets the block array to a single free block that covers the whole arena. </p>
+<p>Only free and used blocks are linked into the list, ordered by index. Undefined blocks are spare entries of the array and are never linked. The first entry of the array is always the list's head.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. It must be in managed mode. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="afcfbc9e8dcb1eec972044857dec46b3a" name="afcfbc9e8dcb1eec972044857dec46b3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afcfbc9e8dcb1eec972044857dec46b3a">&#9670;&#160;</a></span>arena_round_size()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t arena_round_size </td>
+          <td>(</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>limit</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Rounds a size up to a multiple of ARENA_ALIGNMENT, without exceeding a limit. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">size</td><td>The size to round up. It must not exceed the limit. </td></tr>
+    <tr><td class="paramname">limit</td><td>The largest value to return. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The rounded size, or the limit if there is no room for the padding. </dd></dl>
 
 </div>
 </div>
@@ -693,11 +887,56 @@ Functions</h2></td></tr>
   <table class="params">
     <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. </td></tr>
     <tr><td class="paramname">p</td><td>Pointer to the memory block. </td></tr>
-    <tr><td class="paramname">tag</td><td>The tag value to set. </td></tr>
+    <tr><td class="paramname">tag</td><td>The tag value to set, or ARENA_TAG_NONE to remove the tag. ARENA_FAILURE is reserved. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, ARENA_FAILURE if no block in use is found. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>ARENA_SUCCESS on success, ARENA_FAILURE if no block in use is found or tag is ARENA_FAILURE. </dd></dl>
+
+</div>
+</div>
+<a id="a333960b6e23cdd1deefca9f8a203754b" name="a333960b6e23cdd1deefca9f8a203754b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a333960b6e23cdd1deefca9f8a203754b">&#9670;&#160;</a></span>arena_split_block()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int arena_split_block </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structArena.html">Arena</a> *</td>          <td class="paramname"><span class="paramname"><em>arena</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structArenaBlock.html">ArenaBlock</a> *</td>          <td class="paramname"><span class="paramname"><em>block</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Shortens a block and links a new free block for the remaining memory after it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">arena</td><td>Pointer to the <a class="el" href="structArena.html" title="Arena structure.">Arena</a> structure. It must be in managed mode. </td></tr>
+    <tr><td class="paramname">block</td><td>Pointer to the <a class="el" href="structArenaBlock.html" title="Arena block structure.">ArenaBlock</a> to split. </td></tr>
+    <tr><td class="paramname">size</td><td>New size of the block. It must be smaller than the current size. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Non-zero on success, or 0 if no block is available, in which case nothing changes. </dd></dl>
 
 </div>
 </div>
