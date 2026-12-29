@@ -24,6 +24,7 @@
 - [Overview](#overview)
 - [Features](#features)
 - [Building](#building)
+- [Usage](#usage)
 - [Testing](#testing)
 - [Benchmarks](#benchmarks)
 - [Library Documentation](#documentation)
@@ -69,6 +70,106 @@ cmake --build build
 # install
 cmake --install build
 ```
+
+## Usage
+
+```c
+#include <arena/arena.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    /* A managed arena with 1024 bytes and room for 16 blocks */
+    Arena* arena = arena_init(1024, 16, 1);
+    if (!arena) {
+        return EXIT_FAILURE;
+    }
+
+    int*  numbers = arena_malloc(arena, 8 * sizeof(int));
+    char* name    = arena_malloc(arena, 32);
+    if (!numbers || !name) {
+        arena_destroy(arena);
+        return EXIT_FAILURE;
+    }
+
+    for (int i = 0; i < 8; i++) {
+        numbers[i] = i * i;
+    }
+    snprintf(name, 32, "squares");
+    printf("%s: %d\n", name, numbers[7]);
+
+    arena_free(arena, name); /* Releases one block */
+    arena_destroy(arena); /* Releases the arena and everything in it */
+    return EXIT_SUCCESS;
+}
+```
+
+### Including and Linking
+
+Include the header as `<arena/arena.h>`. There is a shared library,
+`arena::arena`, and a static library, `arena::arena_static`.
+
+With CMake, either add the source tree to your project:
+
+```cmake
+add_subdirectory(arena)
+target_link_libraries(myapp PRIVATE arena::arena_static)
+```
+
+or use an installed copy:
+
+```cmake
+find_package(arena REQUIRED)
+target_link_libraries(myapp PRIVATE arena::arena)
+```
+
+An installed copy can also be found with `pkg-config`:
+
+```shell
+cc -std=c99 main.c $(pkg-config --cflags --libs arena) -o main
+```
+
+### Managed and Unmanaged Arenas
+
+The last argument of `arena_init` selects the mode. A managed arena (non-zero)
+keeps track of its blocks:
+
+- `arena_free` releases a block and merges it with free neighbors. It returns
+  `ARENA_FAILURE` for a pointer that is already free.
+- `arena_realloc` shrinks a block in place. Growing a block may move it, so use
+  the returned pointer.
+- Tags can be used.
+
+An unmanaged arena (zero) only advances a pointer:
+
+- Single blocks cannot be released, and tags and block functions do not work.
+- `arena_realloc` allocates new memory and copies to it. The old memory is not
+  reused until the arena is cleared.
+- `maxBlocks` is ignored.
+
+In both modes:
+
+- An arena does not grow. An allocation that does not fit returns NULL, as does
+  `arena_malloc(arena, 0)`.
+- Returned pointers are aligned to `ARENA_ALIGNMENT`. Sizes are rounded up to a
+  multiple of it, so an allocation can use more space than was requested.
+- `arena_realloc(arena, NULL, size)` allocates a new block. If `arena_realloc`
+  fails, the old block is unchanged.
+- `arena_clear` releases all allocations but keeps the arena.
+
+### Block Limits
+
+In a managed arena, `maxBlocks` must be at least 1. It limits used blocks and
+free fragments together, including the free space at the end of the arena. An
+allocation can therefore fail with fewer than `maxBlocks` blocks in use. When
+the limit is reached:
+
+- An allocation only succeeds if a free block has exactly the rounded size.
+- `arena_realloc` may leave a block at its old size instead of shrinking it.
+
+`arena_alloc`, `arena_get_block` and `arena_get_block_by_tag` return pointers to
+the arena's block metadata. Freeing, reallocating, collecting a tag or clearing
+can merge or reuse these entries, so do not keep the pointers across such calls.
 
 ## Testing
 
