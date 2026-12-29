@@ -5,12 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#ifndef ARENA_VERSION
-/**
- * @brief Version of libarena
- */
-#define ARENA_VERSION "unknown"
-#endif
+#include <arena/version.h>
 
 /**
  * @brief ArenaBlock status enum.

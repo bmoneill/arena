@@ -1,0 +1,9 @@
+#ifndef ARENA_VERSION_H
+#define ARENA_VERSION_H
+
+/**
+ * @brief Version of libarena
+ */
+#define ARENA_VERSION "@ARENA_VERSION_STRING@"
+
+#endif

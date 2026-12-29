@@ -57,7 +57,7 @@ be managed internally.
 ### Requirements
 
 - A Unix-like environment (e.g. Linux, macOS, WSL, MinGW)
-- [Cmake](https://cmake.org/) 3.31.6 or higher
+- [Cmake](https://cmake.org/) 3.16 or higher
 - A C99 compatible compiler (e.g. clang, gcc)
 
 ### Steps
