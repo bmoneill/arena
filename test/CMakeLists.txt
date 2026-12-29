@@ -4,8 +4,8 @@ function(add_arena_test name)
 
   add_custom_command(
         OUTPUT ${runner_src}
-        COMMAND ruby ${CMAKE_SOURCE_DIR}/external/Unity/auto/generate_test_runner.rb ${test_src} ${runner_src}
-        DEPENDS ${test_src} ${CMAKE_SOURCE_DIR}/external/Unity/auto/generate_test_runner.rb
+        COMMAND ruby ${PROJECT_SOURCE_DIR}/external/Unity/auto/generate_test_runner.rb ${test_src} ${runner_src}
+        DEPENDS ${test_src} ${PROJECT_SOURCE_DIR}/external/Unity/auto/generate_test_runner.rb
         COMMENT "Generating ${runner_src}"
     )
 
