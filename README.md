@@ -72,8 +72,14 @@ cmake --install build
 
 ## Testing
 
+In addition to the build requirements, the tests need:
+
+- [Ruby](https://www.ruby-lang.org/), to generate the test runners
+- gcov (included with GCC and the Xcode Command Line Tools), for coverage (not
+  needed on Windows)
+
 ```shell
-git submodule update
+git submodule update --init
 cmake -S . -B build -DTEST=ON
 cmake --build build
 cd build
@@ -113,30 +119,30 @@ vary between machines.
 ```
 Bulk: ns per allocation, including release
       n   size     malloc  unmanaged    managed
-    100     16       17.9        1.9       59.9
-   1000     16       12.5        2.0      582.6
-  10000     16       12.3        1.9     7085.9
-    100     64       12.2        1.8       56.1
-   1000     64       12.8        1.8      546.8
-  10000     64       12.7        2.2     7102.8
-    100   1024       19.7        1.9       57.7
-   1000   1024       25.2        2.0      559.1
-  10000   1024       25.5        2.0     7123.2
+    100     16       11.6        3.0       55.9
+   1000     16       11.6        3.0      542.8
+  10000     16       11.8        3.1     7051.3
+    100     64       12.9        3.0       55.1
+   1000     64       12.7        3.0      532.8
+  10000     64       12.4        3.2     7080.3
+    100   1024       20.1        3.0       55.7
+   1000   1024       25.5        3.1      531.0
+  10000   1024       27.6        3.1     7116.7
 
 Churn (64 B): ns per free and allocation
    live     malloc    managed
-    100       12.7       85.5
-   1000       18.4      798.2
-  10000       26.6    11552.0
+    100       13.4       87.1
+   1000       18.3      803.6
+  10000       26.5    11482.5
 
 Churn (16-256 B): ns per free and allocation
    live     malloc    managed
-    100       24.9      201.1
-   1000       25.5     1213.8
-  10000       40.4    33488.0
+    100       24.4      196.6
+   1000       24.7     1155.2
+  10000       38.3    30281.5
 ```
 
-In this run, unmanaged arenas were about 6 to 13 times faster than `malloc` in
+In this run, unmanaged arenas were about 4 to 9 times faster than `malloc` in
 the bulk workload.
 
 ## Documentation
