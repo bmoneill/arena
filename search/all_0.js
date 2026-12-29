@@ -32,11 +32,10 @@ var searchData=
   ['arena_5fstatus_5fused_29',['ARENA_STATUS_USED',['../arena_8h.html#a85f5906e344461c7e4132401734d37dfa0799f2423fe589a2c4f3634fd1d65678',1,'arena.h']]],
   ['arena_5fsuccess_30',['ARENA_SUCCESS',['../arena_8h.html#ae0ed91b25c305280f9b71295fe1a3360',1,'arena.h']]],
   ['arena_5ftag_5fnone_31',['ARENA_TAG_NONE',['../arena_8h.html#a3841db0165c9b74da1d60761394ff26a',1,'arena.h']]],
-  ['arena_5fversion_32',['ARENA_VERSION',['../arena_8h.html#a9dce98e1cd1cfcf07d7955343f80d526',1,'arena.h']]],
-  ['arena_5fversion_33',['arena_version',['../arena_8c.html#ac5653fdcfcb45582e491b9034bc4afab',1,'arena_version(void):&#160;arena.c'],['../arena_8h.html#ac5653fdcfcb45582e491b9034bc4afab',1,'arena_version(void):&#160;arena.c']]],
-  ['arenaalignprobe_34',['ArenaAlignProbe',['../structArenaAlignProbe.html',1,'']]],
-  ['arenablock_35',['ArenaBlock',['../structArenaBlock.html',1,'ArenaBlock'],['../arena_8h.html#a1f65dfaf0a520389a01a4f21b8849b32',1,'ArenaBlock:&#160;arena.h']]],
-  ['arenamaxalign_36',['ArenaMaxAlign',['../unionArenaMaxAlign.html',1,'']]],
-  ['arenas_37',['Managed and Unmanaged Arenas',['../index.html#managed-and-unmanaged-arenas',1,'']]],
-  ['arenastatus_38',['ArenaStatus',['../arena_8h.html#a85f5906e344461c7e4132401734d37df',1,'arena.h']]]
+  ['arena_5fversion_32',['arena_version',['../arena_8c.html#ac5653fdcfcb45582e491b9034bc4afab',1,'arena_version(void):&#160;arena.c'],['../arena_8h.html#ac5653fdcfcb45582e491b9034bc4afab',1,'arena_version(void):&#160;arena.c']]],
+  ['arenaalignprobe_33',['ArenaAlignProbe',['../structArenaAlignProbe.html',1,'']]],
+  ['arenablock_34',['ArenaBlock',['../structArenaBlock.html',1,'ArenaBlock'],['../arena_8h.html#a1f65dfaf0a520389a01a4f21b8849b32',1,'ArenaBlock:&#160;arena.h']]],
+  ['arenamaxalign_35',['ArenaMaxAlign',['../unionArenaMaxAlign.html',1,'']]],
+  ['arenas_36',['Managed and Unmanaged Arenas',['../index.html#managed-and-unmanaged-arenas',1,'']]],
+  ['arenastatus_37',['ArenaStatus',['../arena_8h.html#a85f5906e344461c7e4132401734d37df',1,'arena.h']]]
 ];

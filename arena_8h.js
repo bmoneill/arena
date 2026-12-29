@@ -10,7 +10,6 @@ var arena_8h =
     [ "ARENA_PTR", "arena_8h.html#a1401eed728b8651239ca7ae7532cac4e", null ],
     [ "ARENA_SUCCESS", "arena_8h.html#ae0ed91b25c305280f9b71295fe1a3360", null ],
     [ "ARENA_TAG_NONE", "arena_8h.html#a3841db0165c9b74da1d60761394ff26a", null ],
-    [ "ARENA_VERSION", "arena_8h.html#a9dce98e1cd1cfcf07d7955343f80d526", null ],
     [ "ArenaBlock", "arena_8h.html#a1f65dfaf0a520389a01a4f21b8849b32", null ],
     [ "ArenaStatus", "arena_8h.html#a85f5906e344461c7e4132401734d37df", [
       [ "ARENA_STATUS_FREE", "arena_8h.html#a85f5906e344461c7e4132401734d37dfa840323aab23b86df7168826ebf600e4d", null ],

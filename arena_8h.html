@@ -95,6 +95,7 @@ $(function(){initNavTree('arena_8h.html','',''); });
 <div class="textblock"><code>#include &lt;stddef.h&gt;</code><br />
 <code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &lt;string.h&gt;</code><br />
+<code>#include &lt;arena/version.h&gt;</code><br />
 </div>
 <p><a href="arena_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -110,8 +111,6 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:a9dce98e1cd1cfcf07d7955343f80d526" id="r_a9dce98e1cd1cfcf07d7955343f80d526"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9dce98e1cd1cfcf07d7955343f80d526">ARENA_VERSION</a>&#160;&#160;&#160;&quot;unknown&quot;</td></tr>
-<tr class="memdesc:a9dce98e1cd1cfcf07d7955343f80d526"><td class="mdescLeft">&#160;</td><td class="mdescRight">Version of libarena.  <br /></td></tr>
 <tr class="memitem:a3841db0165c9b74da1d60761394ff26a" id="r_a3841db0165c9b74da1d60761394ff26a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3841db0165c9b74da1d60761394ff26a">ARENA_TAG_NONE</a>&#160;&#160;&#160;-1</td></tr>
 <tr class="memdesc:a3841db0165c9b74da1d60761394ff26a"><td class="mdescLeft">&#160;</td><td class="mdescRight">No tag placeholder.  <br /></td></tr>
 <tr class="memitem:ae0ed91b25c305280f9b71295fe1a3360" id="r_ae0ed91b25c305280f9b71295fe1a3360"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0ed91b25c305280f9b71295fe1a3360">ARENA_SUCCESS</a>&#160;&#160;&#160;0</td></tr>
@@ -217,7 +216,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">memcpy(<a class="code hl_define" href="#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a>(arena, dst), <a class="code hl_define" href="#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a>(arena, src), src-&gt;size)</div>
-<div class="ttc" id="aarena_8h_html_a1401eed728b8651239ca7ae7532cac4e"><div class="ttname"><a href="#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a></div><div class="ttdeci">#define ARENA_PTR(arena, block)</div><div class="ttdoc">Get pointer from ArenaBlock.</div><div class="ttdef"><b>Definition</b> arena.h:66</div></div>
+<div class="ttc" id="aarena_8h_html_a1401eed728b8651239ca7ae7532cac4e"><div class="ttname"><a href="#a1401eed728b8651239ca7ae7532cac4e">ARENA_PTR</a></div><div class="ttdeci">#define ARENA_PTR(arena, block)</div><div class="ttdoc">Get pointer from ArenaBlock.</div><div class="ttdef"><b>Definition</b> arena.h:61</div></div>
 </div><!-- fragment -->
 <p>Copy data from src to dst. </p>
 
@@ -292,22 +291,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>No tag placeholder. </p>
-
-</div>
-</div>
-<a id="a9dce98e1cd1cfcf07d7955343f80d526" name="a9dce98e1cd1cfcf07d7955343f80d526"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9dce98e1cd1cfcf07d7955343f80d526">&#9670;&#160;</a></span>ARENA_VERSION</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define ARENA_VERSION&#160;&#160;&#160;&quot;unknown&quot;</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Version of libarena. </p>
 
 </div>
 </div>
