@@ -4,8 +4,7 @@
  * Bulk: allocate n blocks, then release them all (arena_clear for arenas).
  * Churn: keep n blocks live, then repeatedly free a random one and allocate a replacement.
  *
- * Each result is the median of BENCH_REPS timed runs, after one warmup run. All block sizes are
- * multiples of 16, so unmanaged arenas return aligned pointers.
+ * Each result is the median of BENCH_REPS timed runs, after one warmup run.
  */
 #include "arena/arena.h"
 

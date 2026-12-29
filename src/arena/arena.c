@@ -1,5 +1,6 @@
 #include "arena.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -7,6 +8,7 @@ static ArenaBlock* arena_find_empty_block(Arena* arena);
 static void        arena_reset_blocks(Arena* arena);
 static void        arena_merge_next(ArenaBlock* block);
 static int         arena_split_block(Arena* arena, ArenaBlock* block, size_t size);
+static size_t      arena_round_size(size_t size, size_t limit);
 
 /**
  * @brief Initializes an Arena with a given size.
@@ -14,10 +16,15 @@ static int         arena_split_block(Arena* arena, ArenaBlock* block, size_t siz
  * @param size The total size of the arena to allocate.
  * @param maxBlocks The maximum number of blocks that can be allocated at once.
  * @param managed If non-zero, the arena will manage blocks, allowing for freeing and dynamic reallocation.
- * @return A pointer to the initialized Arena structure, or NULL on failure.
+ * @return A pointer to the initialized Arena structure, or NULL on failure. A managed arena needs
+ * maxBlocks to be at least 1.
  */
 Arena* arena_init(size_t size, size_t maxBlocks, int managed) {
     Arena* arena;
+
+    if (managed && (maxBlocks == 0 || maxBlocks > SIZE_MAX / sizeof(ArenaBlock))) {
+        return NULL;
+    }
 
     if (!(arena = (Arena*) malloc(sizeof(Arena)))) {
         return NULL;
@@ -196,8 +203,9 @@ ArenaBlock* arena_get_block(Arena* arena, void* p) {
 /**
  * @brief Allocates a block of memory of the specified size within the arena.
  *
- * This function can only be used if the arena is in managed mode. If all maxBlocks blocks are in use,
- * only a free block of exactly the specified size can be allocated.
+ * This function can only be used if the arena is in managed mode. The block's size is rounded up to a
+ * multiple of ARENA_ALIGNMENT, except at the end of an arena that has no room for the padding. If all
+ * maxBlocks blocks are in use, only a free block of exactly the rounded size can be allocated.
  *
  * @param arena Pointer to the Arena structure.
  * @param size Size of the memory block to allocate.
@@ -210,9 +218,9 @@ ArenaBlock* arena_alloc(Arena* arena, size_t size) {
 
     ArenaBlock* current = arena->head;
     while (current) {
-        if (current->status == ARENA_STATUS_FREE
-            && (current->size == size
-                || (current->size > size && arena_split_block(arena, current, size)))) {
+        if (current->status == ARENA_STATUS_FREE && current->size >= size
+            && (current->size <= arena_round_size(size, current->size)
+                || arena_split_block(arena, current, arena_round_size(size, current->size)))) {
             current->status = ARENA_STATUS_USED;
             return current;
         }
@@ -225,6 +233,8 @@ ArenaBlock* arena_alloc(Arena* arena, size_t size) {
 /**
  * @brief Allocates a block of memory of the specified size within the arena.
  *
+ * The returned pointer is aligned to ARENA_ALIGNMENT.
+ *
  * @param arena Pointer to the Arena structure.
  * @param size Size of the memory block to allocate.
  * @return Pointer to the allocated memory, or NULL if allocation fails.
@@ -233,10 +243,10 @@ void* arena_malloc(Arena* arena, size_t size) {
     if (!arena->managed) {
         void*  oldHead = arena->ptr;
         size_t oldSize = (size_t) (arena->ptr) - (size_t) (arena->mem);
-        if (size + oldSize > arena->size) {
+        if (size > arena->size - oldSize) {
             return NULL;
         }
-        arena->ptr = (char*) arena->ptr + size;
+        arena->ptr = (char*) arena->ptr + arena_round_size(size, arena->size - oldSize);
         return oldHead;
     }
 
@@ -257,6 +267,10 @@ void* arena_malloc(Arena* arena, size_t size) {
  * @return Pointer to the allocated memory, or NULL on failure.
  */
 void* arena_calloc(Arena* arena, size_t num, size_t size) {
+    if (size != 0 && num > SIZE_MAX / size) {
+        return NULL;
+    }
+
     void* result = arena_malloc(arena, num * size);
     if (result == NULL) {
         return NULL;
@@ -272,11 +286,15 @@ void* arena_calloc(Arena* arena, size_t num, size_t size) {
  * spare block to track the released memory. If reallocation fails, the existing block is unchanged.
  *
  * @param arena Pointer to the Arena structure.
- * @param p Pointer to the existing memory block.
+ * @param p Pointer to the existing memory block, or NULL to allocate a new one.
  * @param size New size for the memory block.
  * @return Pointer to the reallocated memory, or NULL on failure.
  */
 void* arena_realloc(Arena* arena, void* p, size_t size) {
+    if (!p) {
+        return arena_malloc(arena, size);
+    }
+
     if (!arena->managed) {
         // Block sizes are not tracked, but the old block cannot extend past the used memory.
         size_t oldSize = (size_t) ((char*) arena->ptr - (char*) p);
@@ -293,11 +311,14 @@ void* arena_realloc(Arena* arena, void* p, size_t size) {
         return NULL;
     }
 
-    if (size == block->size) {
-        // New size equal to old size
-        return p;
-    } else if (size < block->size) {
-        // New size less than old size
+    if (size <= block->size) {
+        // New size not larger than old size
+        size = arena_round_size(size, block->size);
+        if (size == block->size) {
+            // Nothing to release
+            return p;
+        }
+
         if (block->next && block->next->status == ARENA_STATUS_FREE) {
             // Expand next block
             size_t delta = block->size - size;
@@ -468,6 +489,18 @@ void* arena_get_ptr_by_tag(Arena* arena, int tag, int n) {
  * @return String containing the version information.
  */
 const char* arena_version(void) { return ARENA_VERSION; }
+
+/**
+ * @brief Rounds a size up to a multiple of ARENA_ALIGNMENT, without exceeding a limit.
+ *
+ * @param size The size to round up. It must not exceed the limit.
+ * @param limit The largest value to return.
+ * @return The rounded size, or the limit if there is no room for the padding.
+ */
+static size_t arena_round_size(size_t size, size_t limit) {
+    size_t padding = (ARENA_ALIGNMENT - size % ARENA_ALIGNMENT) % ARENA_ALIGNMENT;
+    return padding > limit - size ? limit : size + padding;
+}
 
 /**
  * @brief Finds an empty (undefined) block in the arena's block array.
