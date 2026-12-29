@@ -38,9 +38,6 @@ endfunction()
 
 function(Build_Tests)
   if(NOT WIN32)
-    set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
-    include(CodeCoverage)
-
     # Code that links to the instrumented libraries needs the sanitizer runtimes too
     target_link_options(arena PUBLIC -fsanitize=address,undefined)
     target_link_options(arena_static PUBLIC -fsanitize=address,undefined)
