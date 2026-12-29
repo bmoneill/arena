@@ -52,9 +52,6 @@ set_target_properties(
  SOVERSION	${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
 )
 
-# Compiler definitions
-ADD_DEFINITIONS("-g")
-
 # Library installation directives
 INSTALL (
  TARGETS ${LIBRARY_NAME} ${LIBRARY_NAME}_static

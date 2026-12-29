@@ -56,7 +56,7 @@ endfunction()
 # Set before adding the library, so that it is instrumented too
 if(TEST)
   if(NOT WIN32)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer")
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer")
   endif()
 endif()
 
