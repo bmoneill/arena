@@ -44,10 +44,12 @@ foreach(target ${LIBRARY_NAME} ${LIBRARY_NAME}_static)
   )
 endforeach()
 
+# While the major version is 0, a minor release may break the ABI. This matches the
+# SameMinorVersion compatibility of the CMake package.
 set_target_properties(
  ${LIBRARY_NAME} PROPERTIES
  VERSION		${PROJECT_VERSION}
- SOVERSION	${PROJECT_VERSION_MAJOR}
+ SOVERSION	${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
 )
 
 # Compiler definitions
