@@ -34,9 +34,7 @@ var NAVTREE =
         [ "Steps", "index.html#steps", null ]
       ] ],
       [ "Usage", "index.html#usage", [
-        [ "Including and Linking", "index.html#including-and-linking", null ],
-        [ "Managed and Unmanaged Arenas", "index.html#managed-and-unmanaged-arenas", null ],
-        [ "Block Limits", "index.html#block-limits", null ]
+        [ "Including and Linking", "index.html#including-and-linking", null ]
       ] ],
       [ "Testing", "index.html#testing", null ],
       [ "Benchmarks", "index.html#benchmarks", [

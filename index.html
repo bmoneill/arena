@@ -117,7 +117,7 @@ Features</h2>
 <li>Bookkeeping: Block metadata is internally stored. When a block is freed, that memory may be used by a newly allocated block.</li>
 <li>Tagging: Each block can have an assigned integer tag. It is possible to find a block by its tag or free all blocks with a given tag.</li>
 </ul>
-<p>Bookkeeping can be disabled for better performance, but tags will not work. When an Arena is initialized with <span class="tt">managed</span> set to <span class="tt">false</span>, whenever malloc or calloc is called, an internal pointer will simply be incremented, and blocks will not be managed internally.</p>
+<p>Bookkeeping can be disabled for better performance, but tags will not work. When an Arena is initialized with <span class="tt">managed</span> set to <span class="tt">false</span>, whenever malloc or calloc is called, an internal pointer will simply be incremented, and blocks will not be managed internally. See <a href="https://github.com/bmoneill/arena/blob/main/docs/arenas.md">arena modes and block limits</a> for the details.</p>
 <h2 class="doxsection"><a class="anchor" id="building"></a>
 Building</h2>
 <h3 class="doxsection"><a class="anchor" id="requirements"></a>
@@ -182,36 +182,7 @@ Including and Linking</h3>
 <div class="line">target_link_libraries(myapp PRIVATE arena::arena)</div>
 </div><!-- fragment --><p>An installed copy can also be found with <span class="tt">pkg-config</span>:</p>
 <div class="fragment"><div class="line">cc -std=c99 main.c $(pkg-config --cflags --libs arena) -o main</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="managed-and-unmanaged-arenas"></a>
-Managed and Unmanaged Arenas</h3>
-<p>The last argument of <span class="tt">arena_init</span> selects the mode. A managed arena (non-zero) keeps track of its blocks:</p>
-<ul>
-<li><span class="tt">arena_free</span> releases a block and merges it with free neighbors. It returns <span class="tt">ARENA_FAILURE</span> for a pointer that is already free.</li>
-<li><span class="tt">arena_realloc</span> shrinks a block in place. Growing a block may move it, so use the returned pointer.</li>
-<li>Tags can be used.</li>
-</ul>
-<p>An unmanaged arena (zero) only advances a pointer:</p>
-<ul>
-<li>Single blocks cannot be released, and tags and block functions do not work.</li>
-<li><span class="tt">arena_realloc</span> allocates new memory and copies to it. The old memory is not reused until the arena is cleared.</li>
-<li><span class="tt">maxBlocks</span> is ignored.</li>
-</ul>
-<p>In both modes:</p>
-<ul>
-<li>An arena does not grow. An allocation that does not fit returns NULL, as does <span class="tt">arena_malloc(arena, 0)</span>.</li>
-<li>Returned pointers are aligned to <span class="tt">ARENA_ALIGNMENT</span>. Sizes are rounded up to a multiple of it, so an allocation can use more space than was requested.</li>
-<li><span class="tt">arena_realloc(arena, NULL, size)</span> allocates a new block. If <span class="tt">arena_realloc</span> fails, the old block is unchanged.</li>
-<li><span class="tt">arena_clear</span> releases all allocations but keeps the arena.</li>
-</ul>
-<h3 class="doxsection"><a class="anchor" id="block-limits"></a>
-Block Limits</h3>
-<p>In a managed arena, <span class="tt">maxBlocks</span> must be at least 1. It limits used blocks and free fragments together, including the free space at the end of the arena. An allocation can therefore fail with fewer than <span class="tt">maxBlocks</span> blocks in use. When the limit is reached:</p>
-<ul>
-<li>An allocation only succeeds if a free block has exactly the rounded size.</li>
-<li><span class="tt">arena_realloc</span> may leave a block at its old size instead of shrinking it.</li>
-</ul>
-<p><span class="tt">arena_alloc</span>, <span class="tt">arena_get_block</span> and <span class="tt">arena_get_block_by_tag</span> return pointers to the arena's block metadata. Freeing, reallocating, collecting a tag or clearing can merge or reuse these entries, so do not keep the pointers across such calls.</p>
-<h2 class="doxsection"><a class="anchor" id="testing"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="testing"></a>
 Testing</h2>
 <p>In addition to the build requirements, the tests need:</p>
 <ul>
@@ -219,21 +190,21 @@ Testing</h2>
 <li>gcov (included with GCC and the Xcode Command Line Tools), for coverage (not needed on Windows)</li>
 </ul>
 <div class="fragment"><div class="line">git submodule update --init</div>
-<div class="line">cmake -S . -B build -DTEST=ON</div>
+<div class="line">cmake -S . -B build -DARENA_TEST=ON</div>
 <div class="line">cmake --build build</div>
 <div class="line">cd build</div>
 <div class="line">ctest --verbose</div>
 </div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="benchmarks"></a>
 Benchmarks</h2>
 <p><span class="tt">bench/bench.c</span> compares arena with the C library's <span class="tt">malloc</span> and <span class="tt">free</span>. It requires a POSIX system for <span class="tt">clock_gettime</span>.</p>
-<div class="fragment"><div class="line">cmake -S . -B build -DBENCH=ON -DTEST=OFF -DCMAKE_BUILD_TYPE=Release</div>
+<div class="fragment"><div class="line">cmake -S . -B build -DARENA_BENCH=ON -DARENA_TEST=OFF -DCMAKE_BUILD_TYPE=Release</div>
 <div class="line">cmake --build build</div>
 <div class="line">./build/bench/arena_bench</div>
-</div><!-- fragment --><p>Keep tests disabled, since <span class="tt">-DTEST=ON</span> adds sanitizers and coverage instrumentation.</p>
+</div><!-- fragment --><p>Keep tests disabled, since <span class="tt">-DARENA_TEST=ON</span> adds sanitizers and coverage instrumentation.</p>
 <p>It reports the median time in nanoseconds for two workloads:</p>
 <ul>
 <li>Bulk: allocate <span class="tt">n</span> blocks, then release them all (<span class="tt">arena_clear</span> for arenas).</li>
-<li>Churn: keep <span class="tt">n</span> blocks live, and repeatedly free a random one and allocate a replacement. Unmanaged arenas cannot free single blocks, so they are not included.</li>
+<li>Churn: keep <span class="tt">n</span> blocks live, and repeatedly free a random one and allocate a replacement. Timing starts after 10 replacements per live block, once fragmentation has settled. Unmanaged arenas cannot free single blocks, so they are not included.</li>
 </ul>
 <p>Arenas are created before timing starts. Unmanaged arenas are much faster than <span class="tt">malloc</span>. Managed arenas search their blocks linearly, so they are slower than <span class="tt">malloc</span>, and the gap grows with the number of blocks.</p>
 <h3 class="doxsection"><a class="anchor" id="sample-run"></a>
@@ -241,31 +212,34 @@ Sample Run</h3>
 <p>Release build on an Apple A18 Pro (macOS 27.3.1, Apple clang 21.0.0). Results vary between machines.</p>
 <div class="fragment"><div class="line">Bulk: ns per allocation, including release</div>
 <div class="line">      n   size     malloc  unmanaged    managed</div>
-<div class="line">    100     16       11.6        3.0       55.9</div>
-<div class="line">   1000     16       11.6        3.0      542.8</div>
-<div class="line">  10000     16       11.8        3.1     7051.3</div>
-<div class="line">    100     64       12.9        3.0       55.1</div>
-<div class="line">   1000     64       12.7        3.0      532.8</div>
-<div class="line">  10000     64       12.4        3.2     7080.3</div>
-<div class="line">    100   1024       20.1        3.0       55.7</div>
-<div class="line">   1000   1024       25.5        3.1      531.0</div>
-<div class="line">  10000   1024       27.6        3.1     7116.7</div>
+<div class="line">    100     16       12.5        3.1       57.7</div>
+<div class="line">   1000     16       12.2        3.0      552.3</div>
+<div class="line">  10000     16       12.1        3.0     7147.6</div>
+<div class="line">    100     64       12.8        3.0       58.2</div>
+<div class="line">   1000     64       13.6        3.2      554.7</div>
+<div class="line">  10000     64       13.2        3.3     7166.4</div>
+<div class="line">    100   1024       30.1        3.2       58.3</div>
+<div class="line">   1000   1024       27.1        3.1      552.5</div>
+<div class="line">  10000   1024       27.7        3.1     7133.4</div>
 <div class="line"> </div>
 <div class="line">Churn (64 B): ns per free and allocation</div>
 <div class="line">   live     malloc    managed</div>
-<div class="line">    100       13.4       87.1</div>
-<div class="line">   1000       18.3      803.6</div>
-<div class="line">  10000       26.5    11482.5</div>
+<div class="line">    100       13.3       89.9</div>
+<div class="line">   1000       18.4      804.9</div>
+<div class="line">  10000       26.9    11427.5</div>
 <div class="line"> </div>
 <div class="line">Churn (16-256 B): ns per free and allocation</div>
 <div class="line">   live     malloc    managed</div>
-<div class="line">    100       24.4      196.6</div>
-<div class="line">   1000       24.7     1155.2</div>
-<div class="line">  10000       38.3    30281.5</div>
+<div class="line">    100       24.6      197.4</div>
+<div class="line">   1000       25.1     1167.2</div>
+<div class="line">  10000       38.7    54331.0</div>
 </div><!-- fragment --><p>In this run, unmanaged arenas were about 4 to 9 times faster than <span class="tt">malloc</span> in the bulk workload.</p>
 <h2 class="doxsection"><a class="anchor" id="documentation"></a>
 Documentation</h2>
-<p><a href="https://bmoneill.github.io/arena/">Library documentation is available here</a>.</p>
+<ul>
+<li><a href="https://github.com/bmoneill/arena/blob/main/docs/arenas.md">Arena modes and block limits</a>: how managed and unmanaged arenas behave, and what <span class="tt">maxBlocks</span> limits.</li>
+<li><a href="https://bmoneill.github.io/arena/">API reference</a></li>
+</ul>
 <h2 class="doxsection"><a class="anchor" id="further-reading"></a>
 Further Reading</h2>
 <ul>
