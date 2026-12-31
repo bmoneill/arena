@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 project("libarena" VERSION 0.1.0 LANGUAGES C)
 include(CTest)
 
-option(TEST "Enable tests" OFF)
-option(BENCH "Build benchmarks" OFF)
+option(ARENA_TEST "Enable tests" OFF)
+option(ARENA_BENCH "Build benchmarks" OFF)
 option(ARENA_WERROR "Treat compiler warnings as errors" OFF)
 
 # Version, with the git hash appended when building from a checkout. Don't ask git
@@ -51,16 +51,16 @@ function(Build_Tests)
 endfunction()
 
 # Set before adding the library, so that it is instrumented too
-if(TEST)
+if(ARENA_TEST)
   if(NOT WIN32)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer")
   endif()
 endif()
 
 Build_Library()
-if(TEST)
+if(ARENA_TEST)
   Build_Tests()
 endif()
-if(BENCH)
+if(ARENA_BENCH)
   add_subdirectory(bench)
 endif()
