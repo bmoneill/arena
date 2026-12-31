@@ -50,7 +50,9 @@ Arenas can also be easily dumped for debugging.
 Bookkeeping can be disabled for better performance, but tags will not work. When
 an Arena is initialized with `managed` set to `false`, whenever malloc or calloc
 is called, an internal pointer will simply be incremented, and blocks will not
-be managed internally.
+be managed internally. See
+[arena modes and block limits](https://github.com/bmoneill/arena/blob/main/docs/arenas.md)
+for the details.
 
 ## Building
 
@@ -129,48 +131,6 @@ An installed copy can also be found with `pkg-config`:
 cc -std=c99 main.c $(pkg-config --cflags --libs arena) -o main
 ```
 
-### Managed and Unmanaged Arenas
-
-The last argument of `arena_init` selects the mode. A managed arena (non-zero)
-keeps track of its blocks:
-
-- `arena_free` releases a block and merges it with free neighbors. It returns
-  `ARENA_FAILURE` for a pointer that is already free.
-- `arena_realloc` shrinks a block in place. Growing a block may move it, so use
-  the returned pointer.
-- Tags can be used.
-
-An unmanaged arena (zero) only advances a pointer:
-
-- Single blocks cannot be released, and tags and block functions do not work.
-- `arena_realloc` allocates new memory and copies to it. The old memory is not
-  reused until the arena is cleared.
-- `maxBlocks` is ignored.
-
-In both modes:
-
-- An arena does not grow. An allocation that does not fit returns NULL, as does
-  `arena_malloc(arena, 0)`.
-- Returned pointers are aligned to `ARENA_ALIGNMENT`. Sizes are rounded up to a
-  multiple of it, so an allocation can use more space than was requested.
-- `arena_realloc(arena, NULL, size)` allocates a new block. If `arena_realloc`
-  fails, the old block is unchanged.
-- `arena_clear` releases all allocations but keeps the arena.
-
-### Block Limits
-
-In a managed arena, `maxBlocks` must be at least 1. It limits used blocks and
-free fragments together, including the free space at the end of the arena. An
-allocation can therefore fail with fewer than `maxBlocks` blocks in use. When
-the limit is reached:
-
-- An allocation only succeeds if a free block has exactly the rounded size.
-- `arena_realloc` may leave a block at its old size instead of shrinking it.
-
-`arena_alloc`, `arena_get_block` and `arena_get_block_by_tag` return pointers to
-the arena's block metadata. Freeing, reallocating, collecting a tag or clearing
-can merge or reuse these entries, so do not keep the pointers across such calls.
-
 ## Testing
 
 In addition to the build requirements, the tests need:
@@ -181,7 +141,7 @@ In addition to the build requirements, the tests need:
 
 ```shell
 git submodule update --init
-cmake -S . -B build -DTEST=ON
+cmake -S . -B build -DARENA_TEST=ON
 cmake --build build
 cd build
 ctest --verbose
@@ -193,20 +153,21 @@ ctest --verbose
 requires a POSIX system for `clock_gettime`.
 
 ```shell
-cmake -S . -B build -DBENCH=ON -DTEST=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build -DARENA_BENCH=ON -DARENA_TEST=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/bench/arena_bench
 ```
 
-Keep tests disabled, since `-DTEST=ON` adds sanitizers and coverage
+Keep tests disabled, since `-DARENA_TEST=ON` adds sanitizers and coverage
 instrumentation.
 
 It reports the median time in nanoseconds for two workloads:
 
 - Bulk: allocate `n` blocks, then release them all (`arena_clear` for arenas).
 - Churn: keep `n` blocks live, and repeatedly free a random one and allocate a
-  replacement. Unmanaged arenas cannot free single blocks, so they are not
-  included.
+  replacement. Timing starts after 10 replacements per live block, once
+  fragmentation has settled. Unmanaged arenas cannot free single blocks, so they
+  are not included.
 
 Arenas are created before timing starts. Unmanaged arenas are much faster than
 `malloc`. Managed arenas search their blocks linearly, so they are slower than
@@ -220,27 +181,27 @@ vary between machines.
 ```
 Bulk: ns per allocation, including release
       n   size     malloc  unmanaged    managed
-    100     16       11.6        3.0       55.9
-   1000     16       11.6        3.0      542.8
-  10000     16       11.8        3.1     7051.3
-    100     64       12.9        3.0       55.1
-   1000     64       12.7        3.0      532.8
-  10000     64       12.4        3.2     7080.3
-    100   1024       20.1        3.0       55.7
-   1000   1024       25.5        3.1      531.0
-  10000   1024       27.6        3.1     7116.7
+    100     16       12.5        3.1       57.7
+   1000     16       12.2        3.0      552.3
+  10000     16       12.1        3.0     7147.6
+    100     64       12.8        3.0       58.2
+   1000     64       13.6        3.2      554.7
+  10000     64       13.2        3.3     7166.4
+    100   1024       30.1        3.2       58.3
+   1000   1024       27.1        3.1      552.5
+  10000   1024       27.7        3.1     7133.4
 
 Churn (64 B): ns per free and allocation
    live     malloc    managed
-    100       13.4       87.1
-   1000       18.3      803.6
-  10000       26.5    11482.5
+    100       13.3       89.9
+   1000       18.4      804.9
+  10000       26.9    11427.5
 
 Churn (16-256 B): ns per free and allocation
    live     malloc    managed
-    100       24.4      196.6
-   1000       24.7     1155.2
-  10000       38.3    30281.5
+    100       24.6      197.4
+   1000       25.1     1167.2
+  10000       38.7    54331.0
 ```
 
 In this run, unmanaged arenas were about 4 to 9 times faster than `malloc` in
@@ -248,7 +209,9 @@ the bulk workload.
 
 ## Documentation
 
-[Library documentation is available here](https://bmoneill.github.io/arena/).
+- [Arena modes and block limits](https://github.com/bmoneill/arena/blob/main/docs/arenas.md):
+  how managed and unmanaged arenas behave, and what `maxBlocks` limits.
+- [API reference](https://bmoneill.github.io/arena/)
 
 ## Further Reading
 

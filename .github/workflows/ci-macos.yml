@@ -19,7 +19,7 @@ jobs:
           submodules: true
 
       - name: Configure CMake
-        run: cmake -B ${{github.workspace}}/build -DTEST=ON -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DARENA_WERROR=ON
+        run: cmake -B ${{github.workspace}}/build -DARENA_TEST=ON -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DARENA_WERROR=ON
 
       - name: Build
         run: cmake --build ${{github.workspace}}/build

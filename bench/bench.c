@@ -3,6 +3,7 @@
  *
  * Bulk: allocate n blocks, then release them all (arena_clear for arenas).
  * Churn: keep n blocks live, then repeatedly free a random one and allocate a replacement.
+ * Timing starts after BENCH_SETTLE such replacements per block.
  *
  * Each result is the median of BENCH_REPS timed runs, after one warmup run.
  */
@@ -15,6 +16,8 @@
 #define BENCH_REPS    9
 #define BENCH_COUNTS  3
 #define BENCH_MAX_MIX 256
+/* Untimed churn operations per live block, to reach a steady state */
+#define BENCH_SETTLE 10
 
 /* Keeps the compiler from removing allocations */
 static void* volatile sink;
@@ -118,6 +121,25 @@ static double bench_bulk(BenchKind kind, size_t n, size_t size) {
     return median(results);
 }
 
+/* A size of 0 selects a random size from 16 to BENCH_MAX_MIX */
+static size_t churn_size(size_t size) {
+    return size ? size : 16 * (1 + rng() % (BENCH_MAX_MIX / 16));
+}
+
+/* Frees a random block and allocates a replacement, ops times */
+static void churn(Arena* arena, void** ptrs, size_t n, size_t size, size_t ops) {
+    for (size_t op = 0; op < ops; op++) {
+        size_t i = rng() % n;
+        if (arena) {
+            arena_free(arena, ptrs[i]);
+        } else {
+            free(ptrs[i]);
+        }
+        ptrs[i] = bench_alloc(arena, churn_size(size));
+        touch(ptrs[i]);
+    }
+}
+
 /* Returns nanoseconds per free and allocation pair. A size of 0 selects mixed sizes. */
 static double bench_churn(BenchKind kind, size_t n, size_t size) {
     Arena* arena = NULL;
@@ -136,22 +158,15 @@ static double bench_churn(BenchKind kind, size_t n, size_t size) {
 
     rngState = 12345;
     for (size_t i = 0; i < n; i++) {
-        ptrs[i] = bench_alloc(arena, size ? size : 16 * (1 + rng() % (BENCH_MAX_MIX / 16)));
+        ptrs[i] = bench_alloc(arena, churn_size(size));
         touch(ptrs[i]);
     }
+    /* Fragmentation, and with it the cost, grows until the blocks have been replaced several times */
+    churn(arena, ptrs, n, size, n * BENCH_SETTLE);
 
     for (int rep = -1; rep < BENCH_REPS; rep++) {
         double start = now_ns();
-        for (size_t op = 0; op < ops; op++) {
-            size_t i = rng() % n;
-            if (arena) {
-                arena_free(arena, ptrs[i]);
-            } else {
-                free(ptrs[i]);
-            }
-            ptrs[i] = bench_alloc(arena, size ? size : 16 * (1 + rng() % (BENCH_MAX_MIX / 16)));
-            touch(ptrs[i]);
-        }
+        churn(arena, ptrs, n, size, ops);
         if (rep >= 0) {
             results[rep] = (now_ns() - start) / (double) ops;
         }
